@@ -42,7 +42,7 @@ h2{font-size:16px;font-weight:800;letter-spacing:-.015em}
 .ringw{position:relative;width:280px;height:280px;margin:6px auto;display:flex;align-items:center;justify-content:center}
 .ringw>svg:first-child{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .muscle{fill:#CFC9C0;transition:fill .25s}body.dark .muscle{fill:#3E3934}
-.muscle.on{fill:var(--or)}
+.muscle.on,body.dark .muscle.on{fill:var(--or)}body.dark .muscle.on{filter:drop-shadow(0 0 6px rgba(255,106,51,.65))}body.dark{color-scheme:dark}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .chip{background:var(--sf2);border-radius:14px;padding:9px 6px;text-align:center}
 .chip b{display:block;font-size:14px;font-weight:800}.chip span{font-size:12px;color:var(--mu)}
@@ -52,7 +52,7 @@ h2{font-size:16px;font-weight:800;letter-spacing:-.015em}
 .tile div.v{font-size:18px;font-weight:800;margin-top:4px}
 .bar{height:7px;border-radius:999px;background:var(--sf2);overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;border-radius:999px;transition:width .35s}
 .btn{background:var(--or);color:#fff;border:0;border-radius:15px;padding:13px 15px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-body.dark .btn,body.dark .sp.active{color:#111}
+body.dark .btn:not(.ghost),body.dark .sp.active{color:#111}
 .ghost{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
 .sm{padding:8px 12px;border-radius:10px;font-size:12px}
 .field{width:100%;padding:11px 13px;border-radius:13px;border:1px solid var(--bd);background:var(--sf2);color:var(--tx);font-size:16px;font-weight:600}
@@ -69,6 +69,7 @@ body.dark .btn,body.dark .sp.active{color:#111}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center;z-index:300}.sheet.open{display:flex}
 .sc{width:100%;max-width:430px;background:var(--sf);border-radius:24px 24px 0 0;padding:20px 18px calc(var(--bot) + 20px);max-height:90dvh;overflow-y:auto}
 video{width:100%;height:180px;object-fit:cover;border-radius:14px;background:#111;margin-bottom:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal .h{font-size:12px;font-weight:700;color:var(--mu);text-align:center;padding:4px 0}.day{aspect-ratio:1;border:1px solid var(--bd);background:var(--sf2);color:var(--tx);border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.day.w{background:var(--os);border-color:var(--ob)}.day.f{opacity:.45}.day.t{outline:2px solid var(--or)}.day.e{visibility:hidden}.day small{font-size:13px;min-height:16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -84,6 +85,7 @@ video{width:100%;height:180px;object-fit:cover;border-radius:14px;background:#11
    <button class="ni" data-view="history">Averages & history</button>
    <button class="ni" data-view="targets">Daily targets</button>
    <button class="ni" data-view="train">Train</button>
+   <button class="ni" data-view="calendar">Workout calendar</button>
    <button class="ni" data-view="library">Exercise library</button>
    <button class="ni" data-view="meals">Meals</button>
    <button class="ni" data-view="sleep">Sleep</button>
@@ -144,11 +146,16 @@ video{width:100%;height:180px;object-fit:cover;border-radius:14px;background:#11
   <p class="sub" id="last" style="margin-bottom:10px"></p>
   <div class="g2"><div class="fc"><label for="ew">Weight (lb)</label><input class="field" id="ew" type="number" inputmode="decimal" step="0.5"></div><div class="fc"><label for="er">Reps</label><input class="field" id="er" type="number" inputmode="numeric"></div></div>
   <button class="btn" style="width:100%" id="add-set">Add set</button></div>
- <div class="card"><h2 style="margin-bottom:12px">Today's sets</h2><div id="sets"></div></div>
+ <div class="card"><h2 style="margin-bottom:8px">Today's sets</h2><div id="impact" style="font-size:13px;line-height:1.6;margin-bottom:12px"></div><div id="sets"></div></div>
  <div class="card" style="text-align:center"><div class="row"><h2>Rest timer</h2><div style="display:flex;gap:6px"><button class="btn ghost sm" data-t="60">60s</button><button class="btn ghost sm" data-t="90">90s</button><button class="btn ghost sm" data-t="150">2:30</button></div></div>
   <div class="timer"><svg width="200" height="200" viewBox="0 0 205 205" aria-hidden="true"><circle cx="102.5" cy="102.5" r="90" fill="none" stroke="var(--sf2)" stroke-width="10"/><circle id="tarc" cx="102.5" cy="102.5" r="90" fill="none" stroke="var(--or)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.5"/></svg>
   <div style="position:relative"><div class="tt" id="tclock" role="timer">01:30</div><div class="sub" id="tmode" style="font-weight:700;color:var(--or)">Ready</div></div></div>
   <button class="btn big" id="tbtn">Start</button></div>
+</section>
+
+<section class="view" id="view-calendar">
+ <div class="card"><div class="row"><button class="btn ghost sm" data-act="cal-prev" aria-label="Previous month">‹</button><div style="text-align:center"><h2 id="cal-t"></h2><div class="sub" id="cal-n"></div></div><button class="btn ghost sm" data-act="cal-next" aria-label="Next month">›</button></div>
+ <div class="cal" id="cal"></div><p class="sub" style="margin-top:12px">🔥 marks days with logged sets. Tap a date to see that day's workout.</p></div>
 </section>
 
 <section class="view" id="view-library">
@@ -169,7 +176,8 @@ video{width:100%;height:180px;object-fit:cover;border-radius:14px;background:#11
  <div class="card"><div class="row"><h2>Sleep</h2><div style="display:flex;gap:5px"><button class="sp" data-span="7">1W</button><button class="sp" data-span="14">2W</button><button class="sp" data-span="30">1M</button></div></div>
  <svg id="schart" viewBox="0 0 360 140" style="width:100%;height:140px" role="img" aria-label="Sleep hours chart"></svg>
  <div class="g2" style="margin-top:12px"><div class="fc"><label for="sl-h">Hours slept</label><input class="field" id="sl-h" type="number" inputmode="decimal" step="0.1" placeholder="7.5"></div><div class="fc"><label for="sl-q">Quality (1–100)</label><input class="field" id="sl-q" type="number" inputmode="numeric" placeholder="85"></div></div>
- <button class="btn" style="width:100%" id="save-sleep">Log last night</button></div>
+ <button class="btn" style="width:100%" id="save-sleep">Log last night</button><p class="sub" id="sl-msg" role="status" aria-live="polite" style="margin-top:10px;font-weight:700;color:var(--gr)"></p></div>
+ <div class="card"><h2 style="margin-bottom:12px">Recent nights</h2><div id="sl-list"></div></div>
 </section>
 
 <section class="view" id="view-specs">
@@ -205,6 +213,7 @@ video{width:100%;height:180px;object-fit:cover;border-radius:14px;background:#11
  <button class="btn" style="width:100%" id="add-food">Log meal</button>
 </div></div>
 
+<div class="sheet" id="daysheet" role="dialog" aria-modal="true" aria-labelledby="dh"><div class="sc"><div class="row"><h2 id="dh"></h2><button class="btn ghost sm" data-close aria-label="Close">✕</button></div><div id="dbody"></div></div></div>
 <script>
 const KEY="kinetic_store",OLD="kinetic_v41_store",SCHEMA=2;
 const $=id=>document.getElementById(id);
@@ -219,7 +228,7 @@ const MOVES=("Barbell Bench Press|Chest|Barbell|Intermediate|Shoulder blades pin
 "Cable Pushdown|Triceps|Cable|Beginner|Elbows locked at your sides, extend fully.;Skull Crusher|Triceps|Barbell|Intermediate|Lower to forehead with elbows pointing up, extend.;Overhead Cable Extension|Triceps|Cable|Intermediate|Elbows high and close; stretch the long head.;Close-Grip Bench Press|Triceps|Barbell|Intermediate|Hands shoulder-width, elbows tucked, press.;Overhead Dumbbell Extension|Triceps|Dumbbell|Beginner|Both hands on one dumbbell, lower behind the head.;"+
 "Back Squat|Legs|Barbell|Intermediate|Brace, sit between the hips, knees track over toes.;Front Squat|Legs|Barbell|Advanced|Elbows high, upright torso, drive up through mid-foot.;Romanian Deadlift|Legs|Barbell|Intermediate|Soft knees, push hips back until hamstrings stretch.;Leg Press|Legs|Machine|Beginner|Lower until hips stay flat on the pad; don't lock knees.;Bulgarian Split Squat|Legs|Dumbbell|Intermediate|Rear foot on a bench, drop straight down.;Walking Lunge|Legs|Dumbbell|Beginner|Long stride, back knee near floor, stay upright.;Leg Extension|Legs|Machine|Beginner|Squeeze quads at the top, lower slowly.;Seated Leg Curl|Legs|Machine|Beginner|Curl heels under you, control the return.;Standing Calf Raise|Legs|Machine|Beginner|Full stretch at the bottom, pause at the top.;Hip Thrust|Legs|Barbell|Intermediate|Shoulders on a bench, drive hips up, squeeze glutes.;"+
 "Plank|Core|Bodyweight|Beginner|Ribs down, glutes tight, straight line head to heels.;Hanging Leg Raise|Core|Bodyweight|Intermediate|Curl pelvis up; avoid swinging.;Cable Crunch|Core|Cable|Beginner|Kneel, crunch ribs toward hips, hips stay still.;Ab Wheel Rollout|Core|Bodyweight|Advanced|Brace and roll out only as far as your back stays flat.;Pallof Press|Core|Cable|Beginner|Press the handle out and resist rotation.;Dead Bug|Core|Bodyweight|Beginner|Lower back pressed down, extend opposite arm and leg."
-).split(";").map((s,i)=>{const [name,muscle,equip,level,cue]=s.split("|");return{id:i,name,muscle,equip,level,cue,scheme:level==="Advanced"||/Deadlift|Squat|Press|Row/.test(name)&&muscle!=="Delts"?"3–4 × 5–8, rest 2–3 min":"3 × 8–12, rest 60–90 s"}});
+).split(/;(?=[A-Z])/).map((s,i)=>{const [name,muscle,equip,level,cue]=s.split("|");return{id:i,name,muscle,equip,level,cue,scheme:level==="Advanced"||/Deadlift|Squat|Press|Row/.test(name)&&muscle!=="Delts"?"3–4 × 5–8, rest 2–3 min":"3 × 8–12, rest 60–90 s"}});
 
 function defaults(){return{schema:SCHEMA,dark:null,profileCompleted:false,splitOverride:null,activeDate:dk(),
  profile:{name:"Athlete",weight:null,startWeight:null,goalWeight:null,heightIn:68,age:23,bf:null,muscle:null,goal:"lean_bulk",pace:"moderate",activity:1.55},
@@ -228,6 +237,7 @@ function defaults(){return{schema:SCHEMA,dark:null,profileCompleted:false,splitO
 function migrate(d){const b=defaults();const m={...b,...d,profile:{...b.profile,...d.profile},targets:{...b.targets,...d.targets},today:{...b.today,...d.today},sleep:{...b.sleep,...d.sleep}};
  m.sleep.logs=m.sleep.logs.map(l=>({date:dk(),...l}));
  if(m.profile.weight&&!m.profile.startWeight)m.profile.startWeight=m.profile.weight;
+ if(!m.profile.wDate)m.profile.wDate=dk();
  if(m.targets.workoutStyle&&!m.targets.style)m.targets.style=m.targets.workoutStyle;
  m.dark=typeof d.dark==="boolean"&&d.schema?d.dark:null;m.schema=SCHEMA;return m}
 let A;
@@ -257,11 +267,11 @@ function openSheet(id){$(id).classList.add("open");const f=$(id).querySelector("
 function closeSheets(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("open"));stopScan()}
 function openProfile(){const p=A.profile;$("p-name").value=p.name==="Athlete"?"":p.name;$("p-w").value=p.weight||"";$("p-gw").value=p.goalWeight||"";$("p-h").value=p.heightIn||"";$("p-a").value=p.age||"";$("p-g").value=p.goal;$("p-p").value=p.pace;$("p-act").value=p.activity;closeMenu();openSheet("profile")}
 function saveProfile(){const p=A.profile,oldGoal=p.goalWeight,w=num("p-w")||165;
- p.name=$("p-name").value.trim()||"Athlete";p.weight=w;p.goalWeight=num("p-gw")||w;if(!p.startWeight||oldGoal!==p.goalWeight)p.startWeight=w;
+ p.name=$("p-name").value.trim()||"Athlete";if(p.weight!==w)p.wDate=dk();p.weight=w;p.goalWeight=num("p-gw")||w;if(!p.startWeight||oldGoal!==p.goalWeight)p.startWeight=w;
  p.heightIn=num("p-h")||68;p.age=parseInt($("p-a").value,10)||23;p.goal=$("p-g").value;p.pace=$("p-p").value;p.activity=parseFloat($("p-act").value);
  A.profileCompleted=true;recalc();save();closeSheets();renderAll()}
 function saveSpecs(){const p=A.profile,w=num("sp-w"),g=num("sp-gw"),b=num("sp-bf"),m=num("sp-mm");
- if(w!==null){p.weight=w;if(!p.startWeight)p.startWeight=w}if(g!==null){p.goalWeight=g;p.startWeight=p.weight||p.startWeight}if(b!==null)p.bf=b;if(m!==null)p.muscle=m;
+ if(w!==null){if(p.weight!==w)p.wDate=dk();p.weight=w;if(!p.startWeight)p.startWeight=w}if(g!==null){p.goalWeight=g;p.startWeight=p.weight||p.startWeight}if(b!==null)p.bf=b;if(m!==null)p.muscle=m;
  ["sp-w","sp-gw","sp-bf","sp-mm"].forEach(i=>$(i).value="");recalc();save();renderAll()}
 
 /* Food */
@@ -277,11 +287,27 @@ async function lookup(){const code=$("fm-code").value.replace(/\D/g,""),m=$("sms
    m.textContent=`Loaded ${per==="_serving"?"per serving":"per 100 g"}. Check the amounts, then log.`}else m.textContent="Barcode not found. Enter values below."}catch(e){m.textContent="Lookup failed. Check your connection or enter values below."}}
 function logMeal(m){rollover();const t=A.today;t.cals+=m.cals;t.pro+=m.pro;t.carb+=m.carb;t.fat+=m.fat;t.meals.unshift(m);save();renderAll()}
 function addFood(){const m={name:$("fm-n").value.trim()||"Meal",cals:num("fm-c")||0,pro:num("fm-p")||0,carb:num("fm-cb")||0,fat:num("fm-f")||0};
- if($("fm-s").checked)A.storedMeals.unshift(m);logMeal(m);["fm-n","fm-c","fm-p","fm-cb","fm-f","fm-code"].forEach(i=>$(i).value="");closeSheets()}
+ if($("fm-s").checked&&!A.storedMeals.some(x=>x.name===m.name&&x.cals===m.cals))A.storedMeals.unshift(m);logMeal(m);["fm-n","fm-c","fm-p","fm-cb","fm-f","fm-code"].forEach(i=>$(i).value="");closeSheets()}
+
+/* Training impact: ~5 MET per set (~2 min incl. rest); muscle ≈ 0.004 lb per counted set, max 10 sets per muscle per day */
+const setKcal=()=>5*(A.profile.weight||165)*.45359237*2/60;
+function impact(from){const S=A.sets.filter(x=>x.d>=from),g={};S.forEach(x=>{const k=x.d+MOVES[x.ex].muscle;g[k]=(g[k]||0)+1});
+ return{sets:S.length,kcal:S.length*setKcal(),lean:Object.values(g).reduce((a,n)=>a+Math.min(n,10),0)*.004}}
+const isBulk=()=>/bulk/.test(A.profile.goal);
+function projWeight(){const p=A.profile,i=impact(p.wDate||"0");return p.weight+(isBulk()?i.lean:-i.kcal/3500)}
+function renderImpact(){const t=impact(dk()),s=impact(A.profile.wDate||"0");
+ $("impact").innerHTML=`<div>Today: <b>${t.sets} sets</b> · about <b>${Math.round(t.kcal)} kcal</b> burned</div><div>Since last weigh-in: about <b>${isBulk()?"+"+s.lean.toFixed(2)+" lb muscle":"−"+(s.kcal/3500).toFixed(2)+" lb fat"}</b></div><p class="sub" style="margin-top:6px">Estimates only. Your goal ring uses them until you log a new weight.</p>`}
+let calM=new Date();calM.setDate(1);
+function renderCal(){const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),t=dk(),W=new Set(A.sets.map(x=>x.d));let c=0,h=["S","M","T","W","T","F","S"].map(d=>`<div class="h">${d}</div>`).join("")+'<div class="day e"></div>'.repeat(first);
+ for(let d=1;d<=n;d++){const k=dk(new Date(y,m,d)),w=W.has(k);if(w)c++;h+=`<button class="day${w?" w":""}${k>t?" f":""}${k===t?" t":""}" data-act="day" data-d="${k}" aria-label="${k}${w?", workout logged":""}">${d}<small>${w?"🔥":""}</small></button>`}
+ $("cal").innerHTML=h;$("cal-t").textContent=calM.toLocaleString(undefined,{month:"long",year:"numeric"});$("cal-n").textContent=`${c} workout ${c===1?"day":"days"}`}
+function showDay(k){const S=A.sets.filter(x=>x.d===k),g={};S.forEach(x=>(g[x.ex]=g[x.ex]||[]).push(`${x.w}×${x.r}`));
+ $("dh").textContent=new Date(k+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+ $("dbody").innerHTML=S.length?`<p class="sub" style="margin-bottom:10px">${S.length} sets · about ${Math.round(S.length*setKcal())} kcal</p>`+Object.keys(g).map(e=>`<div class="li"><div><b>${esc(MOVES[e].name)}</b><small>${g[e].join(", ")} (lb × reps)</small></div></div>`).join(""):`<p class="sub">No workout logged this day.</p>`;openSheet("daysheet")}
 
 /* Training */
-function addSet(){const w=num("ew"),r=num("er");if(w===null||!r)return;A.sets.push({d:dk(),ex:+$("ex").value,w,r});$("er").value="";save();renderTrain()}
-function renderTrain(){const id=+$("ex").value,t=dk(),prev=[...A.sets].reverse().find(s=>s.ex===id&&s.d!==t);
+function addSet(){const w=num("ew"),r=num("er");if(w===null||!r)return;A.sets.push({d:dk(),ex:+$("ex").value,w,r});$("er").value="";save();renderAll()}
+function renderTrain(){renderImpact();const id=+$("ex").value,t=dk(),prev=[...A.sets].reverse().find(s=>s.ex===id&&s.d!==t);
  $("last").textContent=prev?`Last time (${prev.d}): ${prev.w} lb × ${prev.r}`:"No previous sets for this exercise.";
  const today=A.sets.map((s,i)=>({...s,i})).filter(s=>s.d===t);
  $("sets").innerHTML=today.length?today.map(s=>`<div class="li"><div><b>${esc(MOVES[s.ex].name)}</b><small>${s.w} lb × ${s.r}</small></div><button class="btn ghost sm" data-act="del-set" data-i="${s.i}" aria-label="Delete set">Delete</button></div>`).join(""):`<p class="sub">No sets logged today. Pick an exercise above to start.</p>`}
@@ -293,7 +319,7 @@ function drawT(){$("tclock").textContent=`${String(Math.floor(tLeft/60)).padStar
 function toggleT(){if(th){clearInterval(th);th=null}else{if(tLeft<=0)tLeft=tSpan;th=setInterval(()=>{tLeft--;if(tLeft<=0){tLeft=0;clearInterval(th);th=null;navigator.vibrate&&navigator.vibrate(300)}drawT()},1000)}drawT()}
 
 /* Sleep */
-function drawSleep(){const span=A.sleep.span,cut=dk(new Date(Date.now()-span*864e5)),pts=A.sleep.logs.filter(l=>l.date>cut),s=$("schart");
+function drawSleep(){renderSleepList();const span=A.sleep.span,cut=dk(new Date(Date.now()-span*864e5)),pts=A.sleep.logs.filter(l=>l.date>cut),s=$("schart");
  document.querySelectorAll("[data-span]").forEach(b=>b.classList.toggle("active",+b.dataset.span===span));
  if(pts.length<2){s.innerHTML=`<text x="180" y="70" text-anchor="middle" fill="var(--mu)" font-size="13">Log 2+ nights within this range to see a trend.</text>`;return}
  const Y=h=>110-(Math.min(10,Math.max(4,h))-4)/6*90,X=i=>34+i/(pts.length-1)*310;
@@ -301,8 +327,10 @@ function drawSleep(){const span=A.sleep.span,cut=dk(new Date(Date.now()-span*864
  const c=pts.map((p,i)=>`${X(i)},${Y(p.hrs)}`);
  s.innerHTML=grid+`<polyline points="${c.join(" ")}" fill="none" stroke="var(--or)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+c.map(q=>{const[x,y]=q.split(",");return`<circle cx="${x}" cy="${y}" r="4" fill="var(--or)"/>`}).join("")+
  `<text x="34" y="134" font-size="10" fill="var(--mu)">${pts[0].date.slice(5)}</text><text x="344" y="134" text-anchor="end" font-size="10" fill="var(--mu)">${pts[pts.length-1].date.slice(5)}</text>`}
-function saveSleep(){const h=num("sl-h");if(h===null||h<=0||h>24)return;const q=Math.min(100,Math.max(1,parseInt($("sl-q").value,10)||85)),t=dk();
- A.sleep.logs=A.sleep.logs.filter(l=>l.date!==t);A.sleep.logs.push({date:t,hrs:h,q});A.sleep.logs.sort((a,b)=>a.date<b.date?-1:1);$("sl-h").value=$("sl-q").value="";save();drawSleep()}
+function saveSleep(){const h=num("sl-h");if(h===null||h<=0||h>24){$("sl-msg").textContent="Enter hours slept between 0 and 24.";return}const q=Math.min(100,Math.max(1,parseInt($("sl-q").value,10)||85)),t=dk();
+ const had=A.sleep.logs.some(l=>l.date===t);A.sleep.logs=A.sleep.logs.filter(l=>l.date!==t);A.sleep.logs.push({date:t,hrs:h,q});A.sleep.logs.sort((a,b)=>a.date<b.date?-1:1);$("sl-h").value=$("sl-q").value="";save();drawSleep();$("sl-msg").textContent=`✓ ${had?"Updated":"Logged"}: ${h} h, quality ${q}/100 (${t})`}
+function renderSleepList(){const a=[...A.sleep.logs].reverse().slice(0,7);
+ $("sl-list").innerHTML=a.length?`<p class="sub" style="margin-bottom:10px">Recent average: <b>${(a.reduce((x,l)=>x+l.hrs,0)/a.length).toFixed(1)} h</b></p>`+a.map(l=>`<div class="li"><div><b>${l.hrs} h</b><small>${esc(l.date)} · quality ${l.q}/100</small></div><button class="btn ghost sm" data-act="del-sleep" data-d="${esc(l.date)}" aria-label="Delete sleep entry for ${esc(l.date)}">Delete</button></div>`).join(""):`<p class="sub">No nights logged yet.</p>`}
 
 /* Library */
 const open=new Set();
@@ -318,7 +346,7 @@ function renderAll(){
  document.querySelectorAll("[data-split]").forEach(b=>b.classList.toggle("active",b.dataset.split===sp));
  document.querySelectorAll(".muscle").forEach(b=>b.classList.toggle("on",b.dataset.m===sp));
  $("h-cur").textContent=p.weight?`${p.weight} lb`:"—";$("h-goal").textContent=p.goalWeight?`${p.goalWeight} lb`:"—";$("h-bf").textContent=p.bf!==null?`${p.bf}%`:"—";
- let pc=0;if(p.weight&&p.goalWeight&&p.startWeight){const span=p.startWeight-p.goalWeight;pc=span===0?100:Math.max(0,Math.min(100,Math.round((p.startWeight-p.weight)/span*100)))}
+ let pc=0;if(p.weight&&p.goalWeight&&p.startWeight){const span=p.startWeight-p.goalWeight;pc=span===0?100:Math.max(0,Math.min(100,Math.round((p.startWeight-projWeight())/span*100)))}
  $("pct").textContent=`${pc}%`;$("pct").setAttribute("aria-label",`${pc}% of the way to goal weight`);$("arc").style.strokeDashoffset=842*(1-pc/100);
  const M=[["Protein",td.pro,t.protein,"var(--or)","g"],["Calories",td.cals,t.calories,"var(--bl)",""],["Carbs",td.carb,t.carbs,"var(--gr)","g"],["Fats",td.fat,t.fat,"var(--am)","g"]];
  $("macros").innerHTML=M.map(([n,v,g,c,u])=>`<div class="tile"><small>${n}</small><div class="v">${Math.round(v)} / ${g}${u}</div><div class="bar" role="progressbar" aria-label="${n}" aria-valuenow="${Math.round(v)}" aria-valuemax="${g}"><i style="width:${Math.min(100,v/Math.max(1,g)*100)}%;background:${c}"></i></div></div>`).join("");
@@ -331,8 +359,8 @@ function renderAll(){
  $("avgs").innerHTML=[["Calories",av("cals").toLocaleString(),"var(--bl)"],["Protein",av("pro")+"g","var(--or)"],["Carbs",av("carb")+"g","var(--gr)"],["Fats",av("fat")+"g","var(--am)"]].map(([a,b,c])=>`<div class="tile"><small>Avg ${a}</small><div class="v" style="color:${c};font-size:20px">${b}</div></div>`).join("");
  $("hist").innerHTML=n?L.map(x=>`<div class="li"><div><b>${esc(x.date)}</b><small>${x.pro}g P · ${x.carb}g C · ${x.fat}g F</small></div><b style="color:var(--or)">${x.cals} kcal</b></div>`).join(""):`<p class="sub">Finished days show up here automatically after midnight.</p>`;
  $("stored").innerHTML=A.storedMeals.length?A.storedMeals.map((m,i)=>`<div class="li"><div><b>${esc(m.name)}</b><small>${m.pro}g P · ${m.cals} kcal · ${m.carb}g C · ${m.fat}g F</small></div><div style="display:flex;gap:6px"><button class="btn sm" data-act="log-meal" data-i="${i}">Log</button><button class="btn ghost sm" data-act="del-meal" data-i="${i}" aria-label="Delete ${esc(m.name)}">✕</button></div></div>`).join(""):`<p class="sub">No saved meals yet. Log a meal and keep "Save to saved meals" checked.</p>`;
- $("today-m").innerHTML=td.meals.length?td.meals.map(m=>`<div class="li"><div><b>${esc(m.name)}</b><small>${m.pro}g protein · ${m.cals} kcal</small></div></div>`).join(""):`<p class="sub">Nothing logged yet today.</p>`;
- renderLib();renderTrain();drawSleep();drawT()}
+ $("today-m").innerHTML=td.meals.length?td.meals.map((m,i)=>`<div class="li"><div><b>${esc(m.name)}</b><small>${m.pro}g protein · ${m.cals} kcal</small></div><button class="btn ghost sm" data-act="del-today" data-i="${i}" aria-label="Remove ${esc(m.name)} from today">Remove</button></div>`).join(""):`<p class="sub">Nothing logged yet today.</p>`;
+ renderLib();renderTrain();drawSleep();drawT();renderCal();document.querySelector("meta[name=theme-color]").content=d?"#11100F":"#FAF8F5"}
 
 /* Events */
 $("mbtn").onclick=e=>{e.stopPropagation();const o=$("dd").classList.toggle("open");$("mbtn").setAttribute("aria-expanded",o)};
@@ -350,7 +378,11 @@ document.addEventListener("click",e=>{
  else if(D.act==="mv"){open.has(i)?open.delete(i):open.add(i);renderLib()}
  else if(D.act==="log-meal")logMeal({...A.storedMeals[i]});
  else if(D.act==="del-meal"){A.storedMeals.splice(i,1);save();renderAll()}
- else if(D.act==="del-set"){A.sets.splice(i,1);save();renderTrain()}});
+ else if(D.act==="del-set"){A.sets.splice(i,1);save();renderAll()}
+ else if(D.act==="del-today"){const m=A.today.meals.splice(i,1)[0],t=A.today;if(m){["cals","pro","carb","fat"].forEach(k=>t[k]=Math.max(0,t[k]-m[k]))}save();renderAll()}
+ else if(D.act==="del-sleep"){A.sleep.logs=A.sleep.logs.filter(l=>l.date!==D.d);save();drawSleep()}
+ else if(D.act==="cal-prev"||D.act==="cal-next"){calM.setMonth(calM.getMonth()+(D.act==="cal-next"?1:-1));renderCal()}
+ else if(D.act==="day")showDay(D.d)});
 $("theme").onclick=()=>{A.dark=!dark();save();renderAll()};
 $("open-profile").onclick=openProfile;$("adj").onclick=openProfile;$("save-profile").onclick=saveProfile;$("save-specs").onclick=saveSpecs;
 $("add-food").onclick=addFood;$("lookup").onclick=lookup;$("cam").onclick=startCam;
