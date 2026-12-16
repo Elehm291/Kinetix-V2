@@ -1,1682 +1,372 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Kinetic" />
-  <meta name="theme-color" content="#FAF8F5" />
-  <title>Kinetic — Performance & Physique</title>
-
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
-  <link id="favicon-icon" rel="icon" type="image/svg+xml" href="" />
-
-  <style>
-    :root {
-      --bg: #FAF8F5;
-      --surface: #FFFFFF;
-      --surface-2: #F2EFEA;
-      --border: #E5E0D8;
-      --text: #181615;
-      --text-muted: #6E675F;
-      --orange: #FF5A1F;
-      --orange-soft: rgba(255, 90, 31, 0.11);
-      --orange-border: rgba(255, 90, 31, 0.34);
-      --blue: #2563EB;
-      --green: #0D9488;
-      --amber: #D97706;
-      --shadow: 0 10px 30px rgba(24, 22, 21, 0.05);
-      --safe-top: env(safe-area-inset-top, 46px);
-      --safe-bottom: env(safe-area-inset-bottom, 34px);
-    }
-
-    body.dark {
-      --bg: #11100F;
-      --surface: #1B1917;
-      --surface-2: #25221F;
-      --border: #332F2B;
-      --text: #F7F5F2;
-      --text-muted: #A69F96;
-      --orange: #FF6A33;
-      --orange-soft: rgba(255, 106, 51, 0.16);
-      --orange-border: rgba(255, 106, 51, 0.42);
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-    }
-
-    html, body {
-      width: 100%;
-      min-height: 100dvh;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    /* ==================== STARTUP SPLASH ==================== */
-    #intro-splash {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: calc(var(--safe-top) + 28px) 28px calc(var(--safe-bottom) + 28px);
-      opacity: 0;
-      transition: opacity 0.65s ease;
-    }
-
-    #intro-splash.visible { opacity: 1; }
-    #intro-splash.fade-out { opacity: 0; pointer-events: none; }
-
-    .splash-emblem {
-      width: 52px;
-      height: 52px;
-      border-radius: 15px;
-      background: var(--orange);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 26px rgba(255, 90, 31, 0.28);
-      margin-bottom: 16px;
-    }
-
-    .splash-wordmark {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--orange);
-      margin-bottom: 18px;
-    }
-
-    .splash-quote {
-      text-align: center;
-      max-width: 340px;
-      font-size: 23px;
-      font-weight: 700;
-      line-height: 1.32;
-      letter-spacing: -0.025em;
-    }
-
-    .splash-hint {
-      margin-top: 18px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    /* ==================== APP SHELL ==================== */
-    .app-shell {
-      max-width: 430px;
-      margin: 0 auto;
-      min-height: 100dvh;
-      padding: calc(var(--safe-top) + 6px) 16px calc(var(--safe-bottom) + 28px);
-    }
-
-    .topbar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 0 14px;
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      background: color-mix(in srgb, var(--bg) 90%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-
-    .left-nav {
-      position: relative;
-      justify-self: start;
-    }
-
-    .menu-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-    }
-
-    .left-dropdown {
-      position: absolute;
-      left: 0;
-      top: calc(100% + 8px);
-      width: 260px;
-      max-height: 78dvh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 8px;
-      box-shadow: var(--shadow);
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      z-index: 120;
-    }
-
-    .left-dropdown.open { display: flex; }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      padding: 10px 12px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .nav-item.active, .nav-item:hover {
-      background: var(--orange-soft);
-      color: var(--orange);
-    }
-
-    .nav-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      color: var(--text-muted);
-    }
-
-    .nav-item.active .nav-tag {
-      background: var(--orange);
-      color: #FFFFFF;
-    }
-
-    .nav-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 5px 8px;
-    }
-
-    .center-brand {
-      justify-self: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .center-brand-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .k-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #FF5A1F 0%, #FF7A00 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(255, 90, 31, 0.28);
-    }
-
-    .brand-name {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-    }
-
-    .brand-user {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .right-slot { justify-self: end; }
-
-    /* Views & Cards */
-    .view { display: none; flex-direction: column; gap: 16px; }
-    .view.active { display: flex; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .section-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .section-heading {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.015em;
-    }
-
-    .pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--orange-soft);
-      color: var(--orange);
-      border: 1px solid var(--orange-border);
-      white-space: nowrap;
-    }
-
-    /* Split Pills & Center Physique */
-    .split-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scrollbar-width: none;
-      justify-content: center;
-    }
-    .split-strip::-webkit-scrollbar { display: none; }
-
-    .split-pill {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 999px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .split-pill.active {
-      background: var(--orange);
-      border-color: var(--orange);
-      color: #FFFFFF;
-    }
-
-    .center-ring-wrap {
-      position: relative;
-      width: 296px;
-      height: 296px;
-      margin: 6px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ring-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-    }
-
-    .figure-box {
-      position: relative;
-      z-index: 2;
-      width: 186px;
-      height: 244px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .muscle {
-      fill: #CFC9C0;
-      transition: fill 0.25s ease, filter 0.25s ease;
-    }
-
-    body.dark .muscle { fill: #3E3934; }
-
-    .muscle.active-muscle {
-      fill: var(--orange);
-      filter: drop-shadow(0 0 7px rgba(255, 90, 31, 0.55));
-    }
-
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .metric-chip {
-      background: var(--surface-2);
-      border-radius: 14px;
-      padding: 9px 8px;
-      text-align: center;
-    }
-
-    .metric-chip strong { display: block; font-size: 14px; font-weight: 800; }
-    .metric-chip span { font-size: 11px; font-weight: 600; color: var(--text-muted); }
-
-    /* Macros & Averages */
-    .macro-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .macro-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 13px;
-      box-shadow: var(--shadow);
-    }
-
-    .macro-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .macro-dot { width: 9px; height: 9px; border-radius: 50%; }
-
-    .macro-bar-bg {
-      height: 7px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      overflow: hidden;
-      margin-top: 9px;
-    }
-
-    .macro-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    /* Controls & Forms */
-    .btn-orange {
-      background: var(--orange);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 15px;
-      padding: 13px 15px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 6px 18px rgba(255, 90, 31, 0.24);
-    }
-
-    .btn-ghost {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 13px 15px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-sm {
-      padding: 7px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-sm-orange {
-      padding: 7px 11px;
-      border-radius: 10px;
-      border: none;
-      background: var(--orange);
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .field {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .form-col { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .form-col label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
-
-    /* Movement Library */
-    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-
-    .move-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px;
-      margin-bottom: 10px;
-      cursor: pointer;
-    }
-
-    .move-card.expanded { border-color: var(--orange); }
-    .move-top { display: flex; gap: 12px; align-items: center; }
-
-    .move-anim-stage {
-      width: 72px;
-      height: 72px;
-      border-radius: 14px;
-      background: var(--orange-soft);
-      border: 1px solid var(--orange-border);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .move-details {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--text-muted);
-    }
-
-    .move-card.expanded .move-details { display: block; }
-
-    /* Circle Timer */
-    .circle-timer {
-      position: relative;
-      width: 205px;
-      height: 205px;
-      margin: 10px auto 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .timer-readout { position: relative; z-index: 2; text-align: center; }
-
-    .timer-time {
-      font-size: 38px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .btn-big-start {
-      width: 100%;
-      padding: 18px;
-      border-radius: 18px;
-      border: none;
-      background: var(--orange);
-      color: #FFF;
-      font-size: 17px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-big-start.running { background: var(--text); color: var(--bg); }
-
-    .list-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 13px;
-      background: var(--surface-2);
-      border-radius: 14px;
-      margin-bottom: 8px;
-    }
-
-    /* Modals */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.52);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 300;
-    }
-
-    .sheet-backdrop.open { display: flex; }
-
-    .sheet-card {
-      width: 100%;
-      max-width: 430px;
-      background: var(--surface);
-      border-radius: 24px 24px 0 0;
-      padding: 20px 18px calc(var(--safe-bottom) + 20px);
-      max-height: 88dvh;
-      overflow-y: auto;
-    }
-
-    video#scanner-video {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-      border-radius: 14px;
-      background: #111;
-      margin-bottom: 10px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kinetic">
+<meta name="theme-color" content="#FAF8F5">
+<title>Kinetic — Performance & Physique</title>
+<link id="icon" rel="icon" href="">
+<link id="touch" rel="apple-touch-icon" href="">
+<style>
+:root{--bg:#FAF8F5;--sf:#fff;--sf2:#F2EFEA;--bd:#E5E0D8;--tx:#181615;--mu:#645D55;--or:#E8480F;--os:rgba(255,90,31,.11);--ob:rgba(255,90,31,.34);--bl:#2563EB;--gr:#0D9488;--am:#D97706;--sh:0 10px 30px rgba(24,22,21,.05);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+body.dark{--bg:#11100F;--sf:#1B1917;--sf2:#25221F;--bd:#332F2B;--tx:#F7F5F2;--mu:#A69F96;--or:#FF6A33;--os:rgba(255,106,51,.16);--ob:rgba(255,106,51,.42);--sh:0 12px 32px rgba(0,0,0,.36)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+html,body{background:var(--bg);color:var(--tx);min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button{font:inherit;color:inherit}
+#splash{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s}
+#splash.out{opacity:0;pointer-events:none}
+.emb{width:52px;height:52px;border-radius:15px;background:var(--or);display:flex;align-items:center;justify-content:center}
+.shell{max-width:430px;margin:0 auto;padding:calc(var(--top) + 6px) 16px calc(var(--bot) + 28px)}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 0 14px;position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.menu{position:relative;justify-self:start}
+.mbtn{padding:9px 13px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);font-size:13px;font-weight:700;cursor:pointer}
+.dd{position:absolute;left:0;top:calc(100% + 8px);width:250px;max-height:78dvh;overflow-y:auto;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:8px;box-shadow:var(--sh);display:none;flex-direction:column;gap:2px;z-index:120}
+.dd.open{display:flex}
+.ni{display:block;width:100%;padding:12px;border:0;background:none;border-radius:12px;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.ni.active,.ni:hover{background:var(--os);color:var(--or)}
+.brand{justify-self:center;text-align:center;border:0;background:none;cursor:pointer}
+.brand b{display:block;font-size:17px;font-weight:800;letter-spacing:-.03em}
+.brand span{font-size:12px;font-weight:700;color:var(--mu)}
+.view{display:none;flex-direction:column;gap:16px}.view.active{display:flex}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:16px;box-shadow:var(--sh)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h2{font-size:16px;font-weight:800;letter-spacing:-.015em}
+.sub{font-size:12px;color:var(--mu)}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--os);color:var(--or);border:1px solid var(--ob);white-space:nowrap}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;justify-content:center}
+.sp{border:1px solid var(--bd);background:var(--sf2);color:var(--mu);font-size:12px;font-weight:700;padding:8px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.sp.active{background:var(--or);border-color:var(--or);color:#fff}
+.ringw{position:relative;width:280px;height:280px;margin:6px auto;display:flex;align-items:center;justify-content:center}
+.ringw>svg:first-child{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.muscle{fill:#CFC9C0;transition:fill .25s}body.dark .muscle{fill:#3E3934}
+.muscle.on{fill:var(--or)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.chip{background:var(--sf2);border-radius:14px;padding:9px 6px;text-align:center}
+.chip b{display:block;font-size:14px;font-weight:800}.chip span{font-size:12px;color:var(--mu)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:13px;box-shadow:var(--sh)}
+.tile small{font-size:12px;font-weight:700;color:var(--mu)}
+.tile div.v{font-size:18px;font-weight:800;margin-top:4px}
+.bar{height:7px;border-radius:999px;background:var(--sf2);overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;border-radius:999px;transition:width .35s}
+.btn{background:var(--or);color:#fff;border:0;border-radius:15px;padding:13px 15px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body.dark .btn,body.dark .sp.active{color:#111}
+.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
+.sm{padding:8px 12px;border-radius:10px;font-size:12px}
+.field{width:100%;padding:11px 13px;border-radius:13px;border:1px solid var(--bd);background:var(--sf2);color:var(--tx);font-size:16px;font-weight:600}
+.fc{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.fc label{font-size:12px;font-weight:700;color:var(--mu)}
+.li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;background:var(--sf2);border-radius:14px;margin-bottom:8px}
+.li b{font-size:13px}.li small{display:block;font-size:12px;color:var(--mu)}
+.mv{display:block;width:100%;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer}
+.mv[aria-expanded=true]{border-color:var(--or)}
+.mv .d{display:none;margin-top:8px;font-size:13px;line-height:1.5;color:var(--mu)}.mv[aria-expanded=true] .d{display:block}
+.timer{position:relative;width:200px;height:200px;margin:10px auto 14px;display:flex;align-items:center;justify-content:center}
+.timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.tt{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums}
+.big{width:100%;padding:18px;border-radius:18px;font-size:17px}.big.run{background:var(--tx);color:var(--bg)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center;z-index:300}.sheet.open{display:flex}
+.sc{width:100%;max-width:430px;background:var(--sf);border-radius:24px 24px 0 0;padding:20px 18px calc(var(--bot) + 20px);max-height:90dvh;overflow-y:auto}
+video{width:100%;height:180px;object-fit:cover;border-radius:14px;background:#111;margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-  <!-- STARTUP SPLASH -->
-  <div id="intro-splash" onclick="dismissSplash()">
-    <div class="splash-emblem" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-        <path d="M7 5H12.5V14.2L20.5 5H27L17.4 15.6L27.5 27H20.8L12.5 17.3V27H7V5Z" fill="#FFFFFF"/>
-        <circle cx="25.5" cy="7.5" r="2.2" fill="#FFE0D4"/>
-      </svg>
-    </div>
-    <div class="splash-wordmark">KINETIC</div>
-    <div class="splash-quote" id="startup-quote">"Consistency turns intention into measurable momentum."</div>
-    <div class="splash-hint">Tap anywhere to enter</div>
+<div id="splash"><div class="emb"><svg width="28" height="28" viewBox="0 0 32 32"><path d="M7 5H12.5V14.2L20.5 5H27L17.4 15.6L27.5 27H20.8L12.5 17.3V27H7V5Z" fill="#fff"/></svg></div><b style="letter-spacing:.2em;color:var(--or)">KINETIC</b></div>
+
+<div class="shell">
+<header class="top">
+ <div class="menu">
+  <button class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="false">☰ Menu</button>
+  <nav class="dd" id="dd" aria-label="Main">
+   <button class="ni active" data-view="home">Overview</button>
+   <button class="ni" data-view="history">Averages & history</button>
+   <button class="ni" data-view="targets">Daily targets</button>
+   <button class="ni" data-view="train">Train</button>
+   <button class="ni" data-view="library">Exercise library</button>
+   <button class="ni" data-view="meals">Meals</button>
+   <button class="ni" data-view="sleep">Sleep</button>
+   <button class="ni" data-view="specs">Body specs & data</button>
+   <button class="ni" id="theme"></button>
+   <button class="ni" id="open-profile">Profile & goal</button>
+  </nav>
+ </div>
+ <button class="brand" data-view="home" aria-label="Home"><b>KINETIC</b><span id="uname">Athlete</span></button>
+ <div></div>
+</header>
+
+<main class="view active" id="view-home">
+ <section class="card">
+  <div class="row"><div><h2 id="split-h"></h2><div class="sub" id="split-s"></div></div><span class="pill" id="pct">0%</span></div>
+  <div class="strip" role="group" aria-label="Choose split">
+   <button class="sp" data-split="push">Push</button><button class="sp" data-split="pull">Pull</button><button class="sp" data-split="legs">Legs</button><button class="sp" data-split="rest">Rest</button>
   </div>
-
-  <!-- MAIN APP -->
-  <div class="app-shell">
-    <header class="topbar">
-      <!-- Left Dropdown -->
-      <div class="left-nav">
-        <button class="menu-trigger" onclick="toggleMenu(event)">
-          <span>☰</span>
-          <span>Menu</span>
-        </button>
-
-        <nav class="left-dropdown" id="left-dropdown">
-          <button class="nav-item active" data-view="home" onclick="goView('home')">
-            <span>Overview</span>
-            <span class="nav-tag">Home</span>
-          </button>
-          <button class="nav-item" data-view="averages" onclick="goView('averages')">
-            <span>Averages & History</span>
-            <span class="nav-tag" id="menu-days-count">0d</span>
-          </button>
-          <button class="nav-item" data-view="coach" onclick="goView('coach')">
-            <span>AI Coach</span>
-            <span class="nav-tag">Math</span>
-          </button>
-          <button class="nav-item" data-view="library" onclick="goView('library')">
-            <span>Movement Library</span>
-            <span class="nav-tag">500</span>
-          </button>
-          <button class="nav-item" data-view="meals" onclick="goView('meals')">
-            <span>Stored Meals</span>
-            <span class="nav-tag" id="menu-meal-count">0</span>
-          </button>
-          <button class="nav-item" data-view="workouts" onclick="goView('workouts')">
-            <span>Workouts & Timer</span>
-            <span class="nav-tag">Timer</span>
-          </button>
-          <button class="nav-item" data-view="sleep" onclick="goView('sleep')">
-            <span>Sleep Trends</span>
-            <span class="nav-tag">Log</span>
-          </button>
-          <button class="nav-item" data-view="specs" onclick="goView('specs')">
-            <span>Log Specs</span>
-            <span class="nav-tag">Renpho</span>
-          </button>
-          <div class="nav-divider"></div>
-          <button class="nav-item" onclick="toggleTheme()">
-            <span>Dark Mode</span>
-            <span class="nav-tag" id="theme-state">Off</span>
-          </button>
-          <button class="nav-item" onclick="openProfileSetup()">
-            <span>Profile & Goal</span>
-            <span class="nav-tag">Edit</span>
-          </button>
-          <button class="nav-item" onclick="openTour()">
-            <span>App Tour</span>
-          </button>
-          <button class="nav-item" onclick="openUpdateModal()">
-            <span>Update App (GitHub)</span>
-            <span class="nav-tag">v4.1</span>
-          </button>
-        </nav>
-      </div>
-
-      <!-- Centered Logo & Name -->
-      <div class="center-brand" onclick="goView('home')">
-        <div class="center-brand-row">
-          <div class="k-badge">
-            <svg width="17" height="17" viewBox="0 0 32 32" fill="none">
-              <path d="M7 5H12.5V14.2L20.5 5H27L17.4 15.6L27.5 27H20.8L12.5 17.3V27H7V5Z" fill="#FFFFFF"/>
-              <circle cx="25.5" cy="7.5" r="2.2" fill="#FFE0D4"/>
-            </svg>
-          </div>
-          <span class="brand-name">KINETIC</span>
-        </div>
-        <span class="brand-user" id="header-user-name">Athlete</span>
-      </div>
-
-      <div class="right-slot"></div>
-    </header>
-
-    <!-- 1. HOME VIEW -->
-    <main class="view active" id="view-home">
-      <section class="card">
-        <div class="section-row">
-          <div>
-            <div class="section-heading" id="split-heading">Today: Push Day</div>
-            <div style="font-size:12px;color:var(--text-muted);" id="split-sub">Auto-scheduled for today — tap any day to override</div>
-          </div>
-          <span class="pill" id="goal-ring-pct">0%</span>
-        </div>
-
-        <div class="split-strip">
-          <button class="split-pill" data-split="push" onclick="setSplitOverride('push')">Push Day</button>
-          <button class="split-pill" data-split="pull" onclick="setSplitOverride('pull')">Pull Day</button>
-          <button class="split-pill" data-split="legs" onclick="setSplitOverride('legs')">Leg Day</button>
-          <button class="split-pill" data-split="rest" onclick="setSplitOverride('rest')">Rest Day</button>
-        </div>
-
-        <div class="center-ring-wrap">
-          <svg class="ring-svg" viewBox="0 0 296 296">
-            <circle cx="148" cy="148" r="134" fill="none" stroke="var(--surface-2)" stroke-width="11"/>
-            <circle id="goal-arc" cx="148" cy="148" r="134" fill="none" stroke="var(--orange)" stroke-width="11"
-                    stroke-linecap="round" stroke-dasharray="842" stroke-dashoffset="842"/>
-          </svg>
-
-          <div class="figure-box">
-            <svg viewBox="0 0 220 300" width="184" height="242" aria-label="Anatomical Muscle Silhouette">
-              <circle cx="110" cy="34" r="19" fill="#B9B2A8"/>
-              <rect x="101" y="52" width="18" height="14" rx="5" fill="#ADA69C"/>
-              <path class="muscle" data-m="push" d="M74 74 L108 77 L108 106 C92 108 77 103 73 90 Z"/>
-              <path class="muscle" data-m="push" d="M146 74 L112 77 L112 106 C128 108 143 103 147 90 Z"/>
-              <path class="muscle" data-m="push" d="M72 74 C56 79 52 93 56 105 L71 96 Z"/>
-              <path class="muscle" data-m="push" d="M148 74 C164 79 168 93 164 105 L149 96 Z"/>
-              <path class="muscle" data-m="push" d="M54 106 C47 118 47 132 53 142 L61 138 C58 127 58 116 60 107 Z"/>
-              <path class="muscle" data-m="push" d="M166 106 C173 118 173 132 167 142 L159 138 C162 127 162 116 160 107 Z"/>
-              <path class="muscle" data-m="pull" d="M95 65 L72 73 L93 77 Z"/>
-              <path class="muscle" data-m="pull" d="M125 65 L148 73 L127 77 Z"/>
-              <path class="muscle" data-m="pull" d="M73 96 L82 132 L75 125 L68 104 Z"/>
-              <path class="muscle" data-m="pull" d="M147 96 L138 132 L145 125 L152 104 Z"/>
-              <path class="muscle" data-m="pull" d="M61 107 C67 115 68 128 65 139 L57 137 C59 126 59 116 57 108 Z"/>
-              <path class="muscle" data-m="pull" d="M159 107 C153 115 152 128 155 139 L163 137 C161 126 161 116 163 108 Z"/>
-              <rect class="muscle" data-m="rest" x="94" y="112" width="14" height="12" rx="4"/>
-              <rect class="muscle" data-m="rest" x="112" y="112" width="14" height="12" rx="4"/>
-              <rect class="muscle" data-m="rest" x="94" y="127" width="14" height="12" rx="4"/>
-              <rect class="muscle" data-m="rest" x="112" y="127" width="14" height="12" rx="4"/>
-              <path class="muscle" data-m="legs" d="M82 162 L107 164 L105 224 L84 222 C79 202 79 180 82 162 Z"/>
-              <path class="muscle" data-m="legs" d="M138 162 L113 164 L115 224 L136 222 C141 202 141 180 138 162 Z"/>
-              <path class="muscle" data-m="legs" d="M85 230 L104 230 L101 282 L88 282 C83 265 82 246 85 230 Z"/>
-              <path class="muscle" data-m="legs" d="M135 230 L116 230 L119 282 L132 282 C137 265 138 246 135 230 Z"/>
-            </svg>
-          </div>
-        </div>
-
-        <div class="hero-metrics">
-          <div class="metric-chip"><strong id="hero-cur-w">—</strong><span>Current</span></div>
-          <div class="metric-chip"><strong id="hero-goal-w">—</strong><span>Target</span></div>
-          <div class="metric-chip"><strong id="hero-bf-val">—</strong><span>Body Fat</span></div>
-        </div>
-      </section>
-
-      <!-- Log Food Button on Home Screen -->
-      <div style="display:flex;gap:10px;">
-        <button class="btn-orange" style="flex:1;" onclick="openFoodModal('manual')">+ Log Food</button>
-        <button class="btn-ghost" onclick="openFoodModal('scan')">📷 Scan</button>
-      </div>
-
-      <!-- Today's Macros (Auto-resets at 00:00 and archives to history) -->
-      <section class="macro-grid">
-        <div class="macro-tile">
-          <div class="macro-top">
-            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Protein</span>
-            <span class="macro-dot" style="background:var(--orange);"></span>
-          </div>
-          <div style="font-size:18px;font-weight:800;margin-top:4px;"><span id="d-pro">0</span> / <span id="t-pro">165</span>g</div>
-          <div class="macro-bar-bg"><div class="macro-bar-fill" id="bar-pro" style="width:0%;background:var(--orange);"></div></div>
-        </div>
-        <div class="macro-tile">
-          <div class="macro-top">
-            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Calories</span>
-            <span class="macro-dot" style="background:var(--blue);"></span>
-          </div>
-          <div style="font-size:18px;font-weight:800;margin-top:4px;"><span id="d-cal">0</span> / <span id="t-cal">2550</span></div>
-          <div class="macro-bar-bg"><div class="macro-bar-fill" id="bar-cal" style="width:0%;background:var(--blue);"></div></div>
-        </div>
-        <div class="macro-tile">
-          <div class="macro-top">
-            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Carbs</span>
-            <span class="macro-dot" style="background:var(--green);"></span>
-          </div>
-          <div style="font-size:18px;font-weight:800;margin-top:4px;"><span id="d-carb">0</span> / <span id="t-carb">280</span>g</div>
-          <div class="macro-bar-bg"><div class="macro-bar-fill" id="bar-carb" style="width:0%;background:var(--green);"></div></div>
-        </div>
-        <div class="macro-tile">
-          <div class="macro-top">
-            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Fats</span>
-            <span class="macro-dot" style="background:var(--amber);"></span>
-          </div>
-          <div style="font-size:18px;font-weight:800;margin-top:4px;"><span id="d-fat">0</span> / <span id="t-fat">72</span>g</div>
-          <div class="macro-bar-bg"><div class="macro-bar-fill" id="bar-fat" style="width:0%;background:var(--amber);"></div></div>
-        </div>
-      </section>
-
-      <!-- Coach Prescription -->
-      <section class="card" style="border-color:var(--orange-border);">
-        <div class="section-row">
-          <div class="section-heading">AI Coach Prescription</div>
-          <span class="pill" id="home-goal-pill">Lean Bulk · Moderate</span>
-        </div>
-        <p id="home-coach-copy" style="font-size:13px;line-height:1.5;color:var(--text-muted);"></p>
-      </section>
-    </main>
-
-    <!-- 2. SEPARATE DROPDOWN VIEW: AVERAGES & ARCHIVED DAILY PROGRESS -->
-    <section class="view" id="view-averages">
-      <div class="card">
-        <div class="section-row">
-          <div class="section-heading">Overall Averages</div>
-          <span class="pill" id="avg-days-badge">0 Days Logged</span>
-        </div>
-        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-          Daily intake automatically resets at <strong>00:00</strong> and logs each completed day's totals so you can track overall averages here.
-        </p>
-
-        <div class="macro-grid">
-          <div class="macro-tile">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Avg Calories</div>
-            <div style="font-size:20px;font-weight:800;color:var(--blue);margin-top:4px;" id="avg-cals">0</div>
-          </div>
-          <div class="macro-tile">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Avg Protein</div>
-            <div style="font-size:20px;font-weight:800;color:var(--orange);margin-top:4px;" id="avg-pro">0g</div>
-          </div>
-          <div class="macro-tile">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Avg Carbs</div>
-            <div style="font-size:20px;font-weight:800;color:var(--green);margin-top:4px;" id="avg-carbs">0g</div>
-          </div>
-          <div class="macro-tile">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Avg Fats</div>
-            <div style="font-size:20px;font-weight:800;color:var(--amber);margin-top:4px;" id="avg-fats">0g</div>
-          </div>
-        </div>
-
-        <button class="btn-ghost" style="width:100%;margin-top:12px;font-size:12px;" onclick="archiveCurrentDayAndReset(true)">
-          Archive Today & Roll Over Now (Test 00:00)
-        </button>
-      </div>
-
-      <div class="card">
-        <div class="section-row">
-          <div class="section-heading">Logged Day History</div>
-        </div>
-        <div id="history-days-list"></div>
-      </div>
-    </section>
-
-    <!-- 3. AI COACH VIEW -->
-    <section class="view" id="view-coach">
-      <div class="card">
-        <div class="section-row">
-          <div class="section-heading">Research-Backed Coach Engine</div>
-          <span class="pill">Mifflin + Katch</span>
-        </div>
-        <p style="font-size:13px;line-height:1.55;color:var(--text-muted);margin-bottom:12px;">
-          Computes BMR via <strong>Mifflin-St Jeor</strong>—or <strong>Katch-McArdle</strong> when body fat % is logged—and tunes calories, protein, carbs, and fats to your goal and pace.
-        </p>
-        <div id="coach-breakdown" style="font-size:13px;line-height:1.65;"></div>
-        <button class="btn-orange" style="width:100%;margin-top:14px;" onclick="openProfileSetup()">Adjust Goal, Weight, or Timeline</button>
-      </div>
-    </section>
-
-    <!-- 4. MOVEMENT LIBRARY VIEW -->
-    <section class="view" id="view-library">
-      <div class="card">
-        <div class="section-row">
-          <div class="section-heading">Movement Library</div>
-          <span class="pill" id="move-count">500 Moves</span>
-        </div>
-        <div class="filter-grid">
-          <select class="field" id="f-muscle" onchange="renderMovements()">
-            <option value="all">All Muscles</option>
-            <option value="Chest">Chest</option>
-            <option value="Back">Back</option>
-            <option value="Delts">Delts</option>
-            <option value="Biceps">Biceps</option>
-            <option value="Triceps">Triceps</option>
-            <option value="Legs">Legs</option>
-            <option value="Core">Core</option>
-          </select>
-          <select class="field" id="f-equip" onchange="renderMovements()">
-            <option value="all">All Equipment</option>
-            <option value="Barbell">Barbell</option>
-            <option value="Dumbbell">Dumbbell</option>
-            <option value="Cable">Cable</option>
-            <option value="Machine">Machine</option>
-            <option value="Bodyweight">Bodyweight</option>
-          </select>
-          <select class="field" id="f-intensity" onchange="renderMovements()">
-            <option value="all">All Intensities</option>
-            <option value="Moderate">Moderate</option>
-            <option value="High">High</option>
-            <option value="Peak Load">Peak Load</option>
-          </select>
-          <select class="field" id="f-exp" onchange="renderMovements()">
-            <option value="all">All Experience</option>
-            <option value="Beginner">Beginner</option>
-            <option value="Intermediate">Intermediate</option>
-            <option value="Advanced">Advanced</option>
-          </select>
-        </div>
-        <div id="movements-list"></div>
-      </div>
-    </section>
-
-    <!-- 5. STORED MEALS VIEW -->
-    <section class="view" id="view-meals">
-      <div class="card">
-        <div class="section-row">
-          <div class="section-heading">Stored Logged Meals</div>
-          <button class="btn-sm-orange" onclick="openFoodModal('manual')">+ New Meal</button>
-        </div>
-        <div id="stored-meals-container"></div>
-      </div>
-      <div class="card">
-        <div class="section-row"><div class="section-heading">Today's Logged Meals</div></div>
-        <div id="today-meals-container"></div>
-      </div>
-    </section>
-
-    <!-- 6. WORKOUTS & CIRCLE TIMER VIEW -->
-    <section class="view" id="view-workouts">
-      <div class="card" style="text-align:center;">
-        <div class="section-row">
-          <div class="section-heading">Workout Circle Timer</div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn-sm" onclick="presetTimer(60)">60s</button>
-            <button class="btn-sm" onclick="presetTimer(90)">90s</button>
-            <button class="btn-sm" onclick="presetTimer(150)">2:30</button>
-          </div>
-        </div>
-        <div class="circle-timer">
-          <svg width="205" height="205" viewBox="0 0 205 205" style="position:absolute;inset:0;transform:rotate(-90deg);">
-            <circle cx="102.5" cy="102.5" r="90" fill="none" stroke="var(--surface-2)" stroke-width="10"/>
-            <circle id="timer-arc" cx="102.5" cy="102.5" r="90" fill="none" stroke="var(--orange)" stroke-width="10"
-                    stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="0"/>
-          </svg>
-          <div class="timer-readout">
-            <div class="timer-time" id="timer-clock">01:30</div>
-            <div style="font-size:11px;font-weight:700;color:var(--orange);" id="timer-mode">READY</div>
-          </div>
-        </div>
-        <button class="btn-big-start" id="timer-toggle-btn" onclick="toggleTimer()">START</button>
-      </div>
-    </section>
-
-    <!-- 7. SLEEP TRENDS VIEW -->
-    <section class="view" id="view-sleep">
-      <div class="card">
-        <div class="section-row">
-          <div class="section-heading">Sleep Trends</div>
-          <div style="display:flex;gap:5px;">
-            <button class="split-pill active" id="sr-7" onclick="setSleepSpan(7)">1W</button>
-            <button class="split-pill" id="sr-14" onclick="setSleepSpan(14)">2W</button>
-            <button class="split-pill" id="sr-30" onclick="setSleepSpan(30)">1M</button>
-          </div>
-        </div>
-        <svg id="sleep-chart" viewBox="0 0 360 125" style="width:100%;height:125px;overflow:visible;"></svg>
-        <div class="grid-2" style="margin-top:12px;">
-          <div class="form-col"><label>Hours Slept</label><input class="field" id="sl-hrs" type="number" step="0.1" placeholder="7.5" /></div>
-          <div class="form-col"><label>Quality (1-100)</label><input class="field" id="sl-q" type="number" min="1" max="100" placeholder="85" /></div>
-        </div>
-        <button class="btn-orange" style="width:100%;" onclick="saveSleep()">Log Sleep</button>
-      </div>
-    </section>
-
-    <!-- 8. LOG SPECS VIEW -->
-    <section class="view" id="view-specs">
-      <div class="card">
-        <div class="section-row">
-          <div class="section-heading">Log Body Specs</div>
-          <span class="pill">Updates Coach</span>
-        </div>
-        <div class="grid-2">
-          <div class="form-col"><label>Weight (lbs)</label><input class="field" id="sp-w" type="number" step="0.1" placeholder="Weight" /></div>
-          <div class="form-col"><label>Goal Weight (lbs)</label><input class="field" id="sp-gw" type="number" step="0.1" placeholder="Target" /></div>
-          <div class="form-col"><label>Body Fat (%)</label><input class="field" id="sp-bf" type="number" step="0.1" placeholder="BF %" /></div>
-          <div class="form-col"><label>Muscle Mass (lbs)</label><input class="field" id="sp-mm" type="number" step="0.1" placeholder="Muscle lbs" /></div>
-        </div>
-        <button class="btn-orange" style="width:100%;" onclick="saveSpecsFromForm()">Save Specs</button>
-      </div>
-    </section>
+  <div class="ringw">
+   <svg viewBox="0 0 296 296" aria-hidden="true"><circle cx="148" cy="148" r="134" fill="none" stroke="var(--sf2)" stroke-width="11"/><circle id="arc" cx="148" cy="148" r="134" fill="none" stroke="var(--or)" stroke-width="11" stroke-linecap="round" stroke-dasharray="842" stroke-dashoffset="842"/></svg>
+   <svg viewBox="0 0 220 300" width="170" height="232" role="img" aria-label="Muscle groups for today's split" style="position:relative">
+    <circle cx="110" cy="34" r="19" fill="#B9B2A8"/><rect x="101" y="52" width="18" height="14" rx="5" fill="#ADA69C"/>
+    <path class="muscle" data-m="push" d="M74 74 L108 77 L108 106 C92 108 77 103 73 90 Z"/><path class="muscle" data-m="push" d="M146 74 L112 77 L112 106 C128 108 143 103 147 90 Z"/>
+    <path class="muscle" data-m="push" d="M72 74 C56 79 52 93 56 105 L71 96 Z"/><path class="muscle" data-m="push" d="M148 74 C164 79 168 93 164 105 L149 96 Z"/>
+    <path class="muscle" data-m="push" d="M54 106 C47 118 47 132 53 142 L61 138 C58 127 58 116 60 107 Z"/><path class="muscle" data-m="push" d="M166 106 C173 118 173 132 167 142 L159 138 C162 127 162 116 160 107 Z"/>
+    <path class="muscle" data-m="pull" d="M95 65 L72 73 L93 77 Z"/><path class="muscle" data-m="pull" d="M125 65 L148 73 L127 77 Z"/>
+    <path class="muscle" data-m="pull" d="M73 96 L82 132 L75 125 L68 104 Z"/><path class="muscle" data-m="pull" d="M147 96 L138 132 L145 125 L152 104 Z"/>
+    <path class="muscle" data-m="pull" d="M61 107 C67 115 68 128 65 139 L57 137 C59 126 59 116 57 108 Z"/><path class="muscle" data-m="pull" d="M159 107 C153 115 152 128 155 139 L163 137 C161 126 161 116 163 108 Z"/>
+    <rect class="muscle" data-m="rest" x="94" y="112" width="14" height="12" rx="4"/><rect class="muscle" data-m="rest" x="112" y="112" width="14" height="12" rx="4"/><rect class="muscle" data-m="rest" x="94" y="127" width="14" height="12" rx="4"/><rect class="muscle" data-m="rest" x="112" y="127" width="14" height="12" rx="4"/>
+    <path class="muscle" data-m="legs" d="M82 162 L107 164 L105 224 L84 222 C79 202 79 180 82 162 Z"/><path class="muscle" data-m="legs" d="M138 162 L113 164 L115 224 L136 222 C141 202 141 180 138 162 Z"/>
+    <path class="muscle" data-m="legs" d="M85 230 L104 230 L101 282 L88 282 C83 265 82 246 85 230 Z"/><path class="muscle" data-m="legs" d="M135 230 L116 230 L119 282 L132 282 C137 265 138 246 135 230 Z"/>
+   </svg>
   </div>
+  <div class="chips"><div class="chip"><b id="h-cur">—</b><span>Current</span></div><div class="chip"><b id="h-goal">—</b><span>Goal</span></div><div class="chip"><b id="h-bf">—</b><span>Body fat</span></div></div>
+ </section>
+ <div style="display:flex;gap:10px"><button class="btn" style="flex:1" data-food="manual">Log food</button><button class="btn ghost" data-view="train">Log workout</button></div>
+ <section class="g2" id="macros"></section>
+ <section class="card"><div class="row"><h2>Today's plan</h2><span class="pill" id="goal-pill"></span></div><p class="sub" id="plan" style="font-size:13px;line-height:1.5"></p></section>
+</main>
 
-  <!-- PROFILE MODAL -->
-  <div class="sheet-backdrop" id="profile-modal">
-    <div class="sheet-card">
-      <div class="section-row">
-        <div class="section-heading">Baseline Profile & Goal</div>
-        <button class="btn-sm" onclick="document.getElementById('profile-modal').classList.remove('open')">Close</button>
-      </div>
-      <div class="form-col"><label>Your Name</label><input class="field" id="p-name" placeholder="Enter your name" /></div>
-      <div class="grid-2">
-        <div class="form-col"><label>Current Weight (lbs)</label><input class="field" id="p-weight" type="number" step="0.1" placeholder="165" /></div>
-        <div class="form-col"><label>Goal Weight (lbs)</label><input class="field" id="p-goal-weight" type="number" step="0.1" placeholder="175" /></div>
-        <div class="form-col"><label>Height (inches)</label><input class="field" id="p-height" type="number" step="0.5" placeholder="68" /></div>
-        <div class="form-col"><label>Age</label><input class="field" id="p-age" type="number" placeholder="23" /></div>
-      </div>
-      <div class="form-col">
-        <label>Goal</label>
-        <select class="field" id="p-goal">
-          <option value="lean_bulk">Lean Bulk</option>
-          <option value="dirty_bulk">Dirty Bulk</option>
-          <option value="cut">Cut</option>
-          <option value="tone">Tone</option>
-        </select>
-      </div>
-      <div class="form-col">
-        <label>Timeline / Pace</label>
-        <select class="field" id="p-pace">
-          <option value="slow">Slow</option>
-          <option value="moderate" selected>Moderate</option>
-          <option value="fast">Fast</option>
-        </select>
-      </div>
-      <button class="btn-orange" style="width:100%;" onclick="saveProfileBaseline()">Save Profile & Build Plan</button>
-    </div>
-  </div>
+<section class="view" id="view-history">
+ <div class="card"><div class="row"><h2>Averages</h2><span class="pill" id="avg-n"></span></div>
+ <p class="sub" style="margin-bottom:12px">Intake resets at midnight and each finished day is saved here.</p>
+ <div class="g2" id="avgs"></div></div>
+ <div class="card"><h2 style="margin-bottom:12px">Logged days</h2><div id="hist"></div></div>
+</section>
 
-  <!-- TOUR MODAL -->
-  <div class="sheet-backdrop" id="tour-modal">
-    <div class="sheet-card">
-      <div class="section-row">
-        <span class="pill" id="tour-counter">1 / 3</span>
-        <button class="btn-sm" onclick="completeTour(true)">Skip Tour</button>
-      </div>
-      <div class="section-heading" id="tour-title" style="font-size:17px;margin-bottom:6px;"></div>
-      <p id="tour-desc" style="font-size:13px;line-height:1.5;color:var(--text-muted);margin-bottom:16px;"></p>
-      <div style="display:flex;gap:10px;">
-        <button class="btn-ghost" onclick="tourBack()">Back</button>
-        <button class="btn-orange" style="flex:1;" id="tour-next" onclick="tourNext()">Next</button>
-      </div>
-    </div>
-  </div>
+<section class="view" id="view-targets">
+ <div class="card"><div class="row"><h2>Daily targets</h2><span class="pill" id="eq"></span></div>
+ <p class="sub" style="font-size:13px;line-height:1.55;margin-bottom:12px">Calories come from Mifflin-St Jeor, or Katch-McArdle once body fat is logged, scaled by your activity level and adjusted for your goal and pace. Treat the numbers as a starting point and adjust after 2–3 weeks of weigh-ins.</p>
+ <div id="tbreak" style="font-size:13px;line-height:1.7"></div>
+ <button class="btn" style="width:100%;margin-top:14px" id="adj">Adjust goal, activity, or pace</button></div>
+</section>
 
-  <!-- FOOD MODAL -->
-  <div class="sheet-backdrop" id="food-modal" onclick="if(event.target.id==='food-modal'){stopScan();this.classList.remove('open');}">
-    <div class="sheet-card">
-      <div class="section-row">
-        <div class="section-heading">Log Food</div>
-        <button class="btn-sm" onclick="stopScan();document.getElementById('food-modal').classList.remove('open')">Close</button>
-      </div>
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <button class="btn-sm-orange" id="btn-mode-manual" onclick="setFoodMode('manual')">Manual Entry</button>
-        <button class="btn-sm" id="btn-mode-scan" onclick="setFoodMode('scan')">Barcode / Label</button>
-      </div>
-      <div id="scan-box" style="display:none;margin-bottom:12px;">
-        <video id="scanner-video" autoplay playsinline muted></video>
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <button class="btn-orange" style="flex:1;" onclick="startBarcodeCamera()">Start Camera</button>
-          <label class="btn-ghost" style="cursor:pointer;">
-            <span>Label Photo</span>
-            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="onLabelFile(event)" />
-          </label>
-        </div>
-        <div id="scan-msg" style="font-size:12px;color:var(--text-muted);">Scan a barcode or upload a nutrition label photo.</div>
-      </div>
-      <div class="form-col"><label>Meal Name</label><input class="field" id="fm-name" placeholder="e.g. Chicken & Rice" /></div>
-      <div class="grid-2">
-        <div class="form-col"><label>Calories</label><input class="field" id="fm-cal" type="number" placeholder="0" /></div>
-        <div class="form-col"><label>Protein (g)</label><input class="field" id="fm-pro" type="number" placeholder="0" /></div>
-        <div class="form-col"><label>Carbs (g)</label><input class="field" id="fm-carb" type="number" placeholder="0" /></div>
-        <div class="form-col"><label>Fats (g)</label><input class="field" id="fm-fat" type="number" placeholder="0" /></div>
-      </div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;margin-bottom:12px;">
-        <input type="checkbox" id="fm-store" checked />
-        <span>Save to Stored Meals</span>
-      </label>
-      <button class="btn-orange" style="width:100%;" onclick="addFood()">Save Food</button>
-    </div>
-  </div>
+<section class="view" id="view-train">
+ <div class="card"><div class="row"><h2>Log a set</h2><span class="pill" id="split-t"></span></div>
+  <div class="fc"><label for="ex">Exercise</label><select class="field" id="ex"></select></div>
+  <p class="sub" id="last" style="margin-bottom:10px"></p>
+  <div class="g2"><div class="fc"><label for="ew">Weight (lb)</label><input class="field" id="ew" type="number" inputmode="decimal" step="0.5"></div><div class="fc"><label for="er">Reps</label><input class="field" id="er" type="number" inputmode="numeric"></div></div>
+  <button class="btn" style="width:100%" id="add-set">Add set</button></div>
+ <div class="card"><h2 style="margin-bottom:12px">Today's sets</h2><div id="sets"></div></div>
+ <div class="card" style="text-align:center"><div class="row"><h2>Rest timer</h2><div style="display:flex;gap:6px"><button class="btn ghost sm" data-t="60">60s</button><button class="btn ghost sm" data-t="90">90s</button><button class="btn ghost sm" data-t="150">2:30</button></div></div>
+  <div class="timer"><svg width="200" height="200" viewBox="0 0 205 205" aria-hidden="true"><circle cx="102.5" cy="102.5" r="90" fill="none" stroke="var(--sf2)" stroke-width="10"/><circle id="tarc" cx="102.5" cy="102.5" r="90" fill="none" stroke="var(--or)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.5"/></svg>
+  <div style="position:relative"><div class="tt" id="tclock" role="timer">01:30</div><div class="sub" id="tmode" style="font-weight:700;color:var(--or)">Ready</div></div></div>
+  <button class="btn big" id="tbtn">Start</button></div>
+</section>
 
-  <!-- UPDATE MODAL -->
-  <div class="sheet-backdrop" id="update-modal" onclick="if(event.target.id==='update-modal')this.classList.remove('open')">
-    <div class="sheet-card">
-      <div class="section-row">
-        <div class="section-heading">Update App via GitHub</div>
-        <button class="btn-sm" onclick="document.getElementById('update-modal').classList.remove('open')">Close</button>
-      </div>
-      <p style="font-size:13px;line-height:1.5;color:var(--text-muted);margin-bottom:14px;">
-        Open your <code>index.html</code> editor on GitHub, paste the updated build, and commit—Cloudflare redeploys to your live link automatically.
-      </p>
-      <a href="https://github.com/Elehm291/Kinetix-V2/edit/main/index.html" target="_blank" rel="noopener"
-         class="btn-orange" style="text-decoration:none;width:100%;">Open GitHub index.html Editor</a>
-    </div>
-  </div>
+<section class="view" id="view-library">
+ <div class="card"><div class="row"><h2>Exercise library</h2><span class="pill" id="mc"></span></div>
+ <div class="g2" style="margin-bottom:12px">
+  <select class="field" id="f-m" aria-label="Muscle"><option value="">All muscles</option><option>Chest</option><option>Back</option><option>Delts</option><option>Biceps</option><option>Triceps</option><option>Legs</option><option>Core</option></select>
+  <select class="field" id="f-e" aria-label="Equipment"><option value="">All equipment</option><option>Barbell</option><option>Dumbbell</option><option>Cable</option><option>Machine</option><option>Bodyweight</option></select>
+  <select class="field" id="f-x" aria-label="Experience"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+ </div><div id="mlist"></div></div>
+</section>
 
-  <script>
-    const STORE_KEY = "kinetic_v41_store";
+<section class="view" id="view-meals">
+ <div class="card"><div class="row"><h2>Saved meals</h2><button class="btn sm" data-food="manual">New meal</button></div><div id="stored"></div></div>
+ <div class="card"><h2 style="margin-bottom:12px">Eaten today</h2><div id="today-m"></div></div>
+</section>
 
-    function localDateKey(d = new Date()) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
+<section class="view" id="view-sleep">
+ <div class="card"><div class="row"><h2>Sleep</h2><div style="display:flex;gap:5px"><button class="sp" data-span="7">1W</button><button class="sp" data-span="14">2W</button><button class="sp" data-span="30">1M</button></div></div>
+ <svg id="schart" viewBox="0 0 360 140" style="width:100%;height:140px" role="img" aria-label="Sleep hours chart"></svg>
+ <div class="g2" style="margin-top:12px"><div class="fc"><label for="sl-h">Hours slept</label><input class="field" id="sl-h" type="number" inputmode="decimal" step="0.1" placeholder="7.5"></div><div class="fc"><label for="sl-q">Quality (1–100)</label><input class="field" id="sl-q" type="number" inputmode="numeric" placeholder="85"></div></div>
+ <button class="btn" style="width:100%" id="save-sleep">Log last night</button></div>
+</section>
 
-    const defaultData = {
-      dark: false,
-      tourCompleted: false,
-      profileCompleted: false,
-      splitOverride: null,
-      activeDate: localDateKey(),
-      profile: {
-        name: "Athlete",
-        weight: null,
-        goalWeight: null,
-        heightIn: 68,
-        age: 23,
-        bf: null,
-        muscle: null,
-        goal: "lean_bulk",
-        pace: "moderate"
-      },
-      targets: {
-        calories: 2500,
-        protein: 165,
-        carbs: 275,
-        fat: 72,
-        bmr: 1740,
-        tdee: 2690,
-        workoutStyle: "Hypertrophy + Compound Overload (4-5x/wk, 6-12 reps)"
-      },
-      today: { cals: 0, pro: 0, carb: 0, fat: 0, meals: [] },
-      historyLogs: [],
-      storedMeals: [],
-      sleep: { span: 7, logs: [] }
-    };
+<section class="view" id="view-specs">
+ <div class="card"><div class="row"><h2>Body specs</h2><span class="pill">Updates targets</span></div>
+ <div class="g2"><div class="fc"><label for="sp-w">Weight (lb)</label><input class="field" id="sp-w" type="number" inputmode="decimal" step="0.1"></div><div class="fc"><label for="sp-gw">Goal weight (lb)</label><input class="field" id="sp-gw" type="number" inputmode="decimal" step="0.1"></div><div class="fc"><label for="sp-bf">Body fat (%)</label><input class="field" id="sp-bf" type="number" inputmode="decimal" step="0.1"></div><div class="fc"><label for="sp-mm">Muscle mass (lb)</label><input class="field" id="sp-mm" type="number" inputmode="decimal" step="0.1"></div></div>
+ <button class="btn" style="width:100%" id="save-specs">Save specs</button></div>
+ <div class="card"><h2 style="margin-bottom:6px">Your data</h2><p class="sub" style="margin-bottom:12px">Everything is stored only on this device. Export a backup before clearing Safari data or switching phones.</p>
+ <div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" id="export">Export backup</button><label class="btn ghost" style="flex:1;cursor:pointer">Import<input type="file" accept="application/json" id="import" hidden></label></div></div>
+</section>
+</div>
 
-    let appData = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || defaultData;
-    if (!appData.historyLogs) appData.historyLogs = [];
-    if (!appData.activeDate) appData.activeDate = localDateKey();
+<div class="sheet" id="profile" role="dialog" aria-modal="true" aria-labelledby="ph"><div class="sc">
+ <div class="row"><h2 id="ph">Profile & goal</h2><button class="btn ghost sm" data-close>Close</button></div>
+ <div class="fc"><label for="p-name">Name</label><input class="field" id="p-name" autocomplete="given-name"></div>
+ <div class="g2"><div class="fc"><label for="p-w">Weight (lb)</label><input class="field" id="p-w" type="number" inputmode="decimal" step="0.1"></div><div class="fc"><label for="p-gw">Goal weight (lb)</label><input class="field" id="p-gw" type="number" inputmode="decimal" step="0.1"></div><div class="fc"><label for="p-h">Height (in)</label><input class="field" id="p-h" type="number" inputmode="decimal" step="0.5"></div><div class="fc"><label for="p-a">Age</label><input class="field" id="p-a" type="number" inputmode="numeric"></div></div>
+ <div class="fc"><label for="p-g">Goal</label><select class="field" id="p-g"><option value="lean_bulk">Lean bulk</option><option value="dirty_bulk">Dirty bulk</option><option value="cut">Cut</option><option value="tone">Tone</option></select></div>
+ <div class="fc"><label for="p-act">Activity level</label><select class="field" id="p-act"><option value="1.2">Sedentary (desk job, little exercise)</option><option value="1.375">Light (1–3 workouts/wk)</option><option value="1.55">Moderate (3–5 workouts/wk)</option><option value="1.725">High (6–7 workouts/wk or physical job)</option></select></div>
+ <div class="fc"><label for="p-p">Pace</label><select class="field" id="p-p"><option value="slow">Slow</option><option value="moderate">Moderate</option><option value="fast">Fast</option></select></div>
+ <button class="btn" style="width:100%" id="save-profile">Save and build plan</button>
+</div></div>
 
-    function saveAppData() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(appData));
-    }
+<div class="sheet" id="food" role="dialog" aria-modal="true" aria-labelledby="fh"><div class="sc">
+ <div class="row"><h2 id="fh">Log food</h2><button class="btn ghost sm" data-close>Close</button></div>
+ <div id="scanbox" style="margin-bottom:12px">
+  <div style="display:flex;gap:8px;margin-bottom:8px"><input class="field" id="fm-code" inputmode="numeric" placeholder="Barcode number" aria-label="Barcode number"><button class="btn ghost" id="lookup">Look up</button></div>
+  <video id="vid" autoplay playsinline muted hidden></video>
+  <button class="btn ghost" id="cam" style="width:100%;margin-bottom:8px" hidden>Scan with camera</button>
+  <div class="sub" id="smsg" aria-live="polite">Type the barcode digits to load nutrition, or enter values below.</div>
+ </div>
+ <div class="fc"><label for="fm-n">Meal name</label><input class="field" id="fm-n" placeholder="Chicken & rice"></div>
+ <div class="g2"><div class="fc"><label for="fm-c">Calories</label><input class="field" id="fm-c" type="number" inputmode="decimal"></div><div class="fc"><label for="fm-p">Protein (g)</label><input class="field" id="fm-p" type="number" inputmode="decimal"></div><div class="fc"><label for="fm-cb">Carbs (g)</label><input class="field" id="fm-cb" type="number" inputmode="decimal"></div><div class="fc"><label for="fm-f">Fats (g)</label><input class="field" id="fm-f" type="number" inputmode="decimal"></div></div>
+ <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:12px"><input type="checkbox" id="fm-s" checked> Save to saved meals</label>
+ <button class="btn" style="width:100%" id="add-food">Log meal</button>
+</div></div>
 
-    // Automatic 00:00 Midnight Rollover + Progress History Logging
-    function archiveCurrentDayAndReset(forceManual = false) {
-      const hasAnyIntake = appData.today.cals > 0 || appData.today.pro > 0 || appData.today.carb > 0 || appData.today.fat > 0;
-      if (hasAnyIntake || forceManual) {
-        appData.historyLogs.unshift({
-          date: appData.activeDate,
-          cals: Math.round(appData.today.cals),
-          pro: Math.round(appData.today.pro),
-          carb: Math.round(appData.today.carb),
-          fat: Math.round(appData.today.fat)
-        });
-      }
-      appData.today = { cals: 0, pro: 0, carb: 0, fat: 0, meals: [] };
-      appData.activeDate = localDateKey();
-      saveAppData();
-      renderAll();
-    }
+<script>
+const KEY="kinetic_store",OLD="kinetic_v41_store",SCHEMA=2;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dk=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};
 
-    function checkMidnightRollover() {
-      const todayKey = localDateKey();
-      if (appData.activeDate && appData.activeDate !== todayKey) {
-        archiveCurrentDayAndReset(false);
-      }
-    }
+const MOVES=("Barbell Bench Press|Chest|Barbell|Intermediate|Shoulder blades pinched, touch mid-chest, press to lockout.;Incline Dumbbell Press|Chest|Dumbbell|Beginner|Bench at 30°, elbows about 45° from your torso.;Dumbbell Bench Press|Chest|Dumbbell|Beginner|Lower until elbows pass torso, press up and slightly in.;Machine Chest Press|Chest|Machine|Beginner|Seat so handles sit at mid-chest; keep shoulders down.;Cable Fly|Chest|Cable|Intermediate|Soft elbows, hug a barrel, squeeze at the midline.;Push-Up|Chest|Bodyweight|Beginner|Rigid plank, chest to floor, elbows about 45°.;Weighted Dip|Chest|Bodyweight|Advanced|Lean forward, lower to a deep stretch, press up.;"+
+"Pull-Up|Back|Bodyweight|Intermediate|Start from a dead hang, drive elbows down, chin over bar.;Lat Pulldown|Back|Cable|Beginner|Lean back slightly, pull bar to upper chest.;Barbell Row|Back|Barbell|Intermediate|Hinge to torso near parallel, pull to lower ribs.;One-Arm Dumbbell Row|Back|Dumbbell|Beginner|Brace on a bench, pull elbow toward your hip.;Seated Cable Row|Back|Cable|Beginner|Tall chest, pull handle to navel, pause and squeeze.;Chest-Supported Row|Back|Machine|Beginner|Pad on chest removes momentum; pull elbows back.;Conventional Deadlift|Back|Barbell|Advanced|Bar over mid-foot, brace hard, push the floor away.;"+
+"Overhead Press|Delts|Barbell|Intermediate|Squeeze glutes, press straight up, head through at the top.;Arnold Press|Delts|Dumbbell|Intermediate|Rotate palms from facing you to forward as you press.;Lateral Raise|Delts|Dumbbell|Beginner|Lead with elbows to shoulder height; no swinging.;Face Pull|Delts|Cable|Beginner|Rope to forehead, pull hands apart, rotate thumbs back.;Rear Delt Fly|Delts|Machine|Beginner|Arms level with shoulders, sweep back without shrugging.;"+
+"Barbell Curl|Biceps|Barbell|Beginner|Elbows pinned at your sides, no torso swing.;Incline Dumbbell Curl|Biceps|Dumbbell|Intermediate|Arms hang behind the torso for a deep stretch.;Hammer Curl|Biceps|Dumbbell|Beginner|Neutral grip, curl toward the shoulder.;Cable Curl|Biceps|Cable|Beginner|Constant tension; control the lowering.;Chin-Up|Biceps|Bodyweight|Intermediate|Underhand grip, full hang to chin over bar.;"+
+"Cable Pushdown|Triceps|Cable|Beginner|Elbows locked at your sides, extend fully.;Skull Crusher|Triceps|Barbell|Intermediate|Lower to forehead with elbows pointing up, extend.;Overhead Cable Extension|Triceps|Cable|Intermediate|Elbows high and close; stretch the long head.;Close-Grip Bench Press|Triceps|Barbell|Intermediate|Hands shoulder-width, elbows tucked, press.;Overhead Dumbbell Extension|Triceps|Dumbbell|Beginner|Both hands on one dumbbell, lower behind the head.;"+
+"Back Squat|Legs|Barbell|Intermediate|Brace, sit between the hips, knees track over toes.;Front Squat|Legs|Barbell|Advanced|Elbows high, upright torso, drive up through mid-foot.;Romanian Deadlift|Legs|Barbell|Intermediate|Soft knees, push hips back until hamstrings stretch.;Leg Press|Legs|Machine|Beginner|Lower until hips stay flat on the pad; don't lock knees.;Bulgarian Split Squat|Legs|Dumbbell|Intermediate|Rear foot on a bench, drop straight down.;Walking Lunge|Legs|Dumbbell|Beginner|Long stride, back knee near floor, stay upright.;Leg Extension|Legs|Machine|Beginner|Squeeze quads at the top, lower slowly.;Seated Leg Curl|Legs|Machine|Beginner|Curl heels under you, control the return.;Standing Calf Raise|Legs|Machine|Beginner|Full stretch at the bottom, pause at the top.;Hip Thrust|Legs|Barbell|Intermediate|Shoulders on a bench, drive hips up, squeeze glutes.;"+
+"Plank|Core|Bodyweight|Beginner|Ribs down, glutes tight, straight line head to heels.;Hanging Leg Raise|Core|Bodyweight|Intermediate|Curl pelvis up; avoid swinging.;Cable Crunch|Core|Cable|Beginner|Kneel, crunch ribs toward hips, hips stay still.;Ab Wheel Rollout|Core|Bodyweight|Advanced|Brace and roll out only as far as your back stays flat.;Pallof Press|Core|Cable|Beginner|Press the handle out and resist rotation.;Dead Bug|Core|Bodyweight|Beginner|Lower back pressed down, extend opposite arm and leg."
+).split(";").map((s,i)=>{const [name,muscle,equip,level,cue]=s.split("|");return{id:i,name,muscle,equip,level,cue,scheme:level==="Advanced"||/Deadlift|Squat|Press|Row/.test(name)&&muscle!=="Delts"?"3–4 × 5–8, rest 2–3 min":"3 × 8–12, rest 60–90 s"}});
 
-    checkMidnightRollover();
-    setInterval(checkMidnightRollover, 30000);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) checkMidnightRollover();
-    });
+function defaults(){return{schema:SCHEMA,dark:null,profileCompleted:false,splitOverride:null,activeDate:dk(),
+ profile:{name:"Athlete",weight:null,startWeight:null,goalWeight:null,heightIn:68,age:23,bf:null,muscle:null,goal:"lean_bulk",pace:"moderate",activity:1.55},
+ targets:{calories:2500,protein:165,carbs:275,fat:72,bmr:0,tdee:0,style:""},
+ today:{cals:0,pro:0,carb:0,fat:0,meals:[]},historyLogs:[],storedMeals:[],sets:[],sleep:{span:7,logs:[]}}}
+function migrate(d){const b=defaults();const m={...b,...d,profile:{...b.profile,...d.profile},targets:{...b.targets,...d.targets},today:{...b.today,...d.today},sleep:{...b.sleep,...d.sleep}};
+ m.sleep.logs=m.sleep.logs.map(l=>({date:dk(),...l}));
+ if(m.profile.weight&&!m.profile.startWeight)m.profile.startWeight=m.profile.weight;
+ if(m.targets.workoutStyle&&!m.targets.style)m.targets.style=m.targets.workoutStyle;
+ m.dark=typeof d.dark==="boolean"&&d.schema?d.dark:null;m.schema=SCHEMA;return m}
+let A;
+try{A=migrate(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD)||"{}"))}catch(e){A=defaults()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}}
 
-    // Custom K App Icon
-    (function injectAppIcon() {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#FF5A1F"/><path d="M132 104H208V232L322 104H412L276 252L420 408H326L208 276V408H132V104Z" fill="#FFFFFF"/><circle cx="392" cy="132" r="24" fill="#FFE0D4"/></svg>`;
-      const uri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-      document.getElementById("apple-touch-icon").href = uri;
-      document.getElementById("favicon-icon").href = uri;
-    })();
+function archive(){const t=A.today;if(t.cals||t.pro||t.carb||t.fat)A.historyLogs.unshift({date:A.activeDate,cals:Math.round(t.cals),pro:Math.round(t.pro),carb:Math.round(t.carb),fat:Math.round(t.fat)});
+ A.today={cals:0,pro:0,carb:0,fat:0,meals:[]};A.activeDate=dk();save();renderAll()}
+function rollover(){if(A.activeDate!==dk())archive()}
+setInterval(rollover,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)rollover()});rollover();
 
-    // Startup Splash (One quote per launch, no bar)
-    const startupQuotes = [
-      "Consistency turns intention into measurable momentum.",
-      "Earn every rep with intent; recover like it counts.",
-      "Discipline is choosing the standard even when nobody watches.",
-      "Strength is built in quiet, repeatable sessions."
-    ];
-    let splashDismissed = false;
+function recalc(){const p=A.profile,w=p.weight||165,kg=w*.45359237,cm=(p.heightIn||68)*2.54;
+ let bmr=10*kg+6.25*cm-5*(p.age||23)+5;if(p.bf>0&&p.bf<60)bmr=370+21.6*kg*(1-p.bf/100);
+ const tdee=bmr*(p.activity||1.55),pf={slow:.65,moderate:1,fast:1.4}[p.pace]||1;
+ const[d,ppl,fs,style]={lean_bulk:[240,1.05,.24,"Hypertrophy with compound overload (4–5 days/wk, 6–12 reps)"],dirty_bulk:[460,.95,.29,"Heavy strength and mass blocks (4–5 days/wk, 5–10 reps)"],cut:[-420,1.15,.24,"Strength retention plus conditioning (4 days/wk, daily steps)"],tone:[-180,1.1,.25,"Full-body or split training plus moderate cardio (4 days/wk)"]}[p.goal];
+ const calories=Math.max(1350,Math.round(tdee+d*pf)),protein=Math.round(w*ppl),fat=Math.max(45,Math.round(calories*fs/9)),carbs=Math.max(50,Math.round((calories-protein*4-fat*9)/4));
+ A.targets={calories,protein,carbs,fat,bmr:Math.round(bmr),tdee:Math.round(tdee),style,eq:p.bf>0&&p.bf<60?"Katch-McArdle":"Mifflin-St Jeor"}}
 
-    (function initSplash() {
-      const picked = startupQuotes[Math.floor(Math.random() * startupQuotes.length)];
-      document.getElementById("startup-quote").textContent = `"${picked}"`;
-      const splash = document.getElementById("intro-splash");
-      requestAnimationFrame(() => splash.classList.add("visible"));
-      setTimeout(() => dismissSplash(), 3000);
-    })();
+function goView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));
+ document.querySelectorAll(".ni[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));closeMenu();scrollTo(0,0)}
+function closeMenu(){$("dd").classList.remove("open");$("mbtn").setAttribute("aria-expanded","false")}
+const autoSplit=()=>({1:"push",4:"push",2:"pull",5:"pull",3:"legs",6:"legs"}[new Date().getDay()]||"rest");
+const SPL={push:"Push day",pull:"Pull day",legs:"Leg day",rest:"Rest day"};
+const dark=()=>A.dark===null?matchMedia("(prefers-color-scheme: dark)").matches:A.dark;
 
-    function dismissSplash() {
-      if (splashDismissed) return;
-      splashDismissed = true;
-      const splash = document.getElementById("intro-splash");
-      splash.classList.remove("visible");
-      splash.classList.add("fade-out");
-      setTimeout(() => {
-        splash.style.display = "none";
-        if (!appData.tourCompleted) openTour();
-        else if (!appData.profileCompleted) openProfileSetup();
-      }, 650);
-    }
+function openSheet(id){$(id).classList.add("open");const f=$(id).querySelector("input,select");if(f&&id==="profile")f.focus()}
+function closeSheets(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("open"));stopScan()}
+function openProfile(){const p=A.profile;$("p-name").value=p.name==="Athlete"?"":p.name;$("p-w").value=p.weight||"";$("p-gw").value=p.goalWeight||"";$("p-h").value=p.heightIn||"";$("p-a").value=p.age||"";$("p-g").value=p.goal;$("p-p").value=p.pace;$("p-act").value=p.activity;closeMenu();openSheet("profile")}
+function saveProfile(){const p=A.profile,oldGoal=p.goalWeight,w=num("p-w")||165;
+ p.name=$("p-name").value.trim()||"Athlete";p.weight=w;p.goalWeight=num("p-gw")||w;if(!p.startWeight||oldGoal!==p.goalWeight)p.startWeight=w;
+ p.heightIn=num("p-h")||68;p.age=parseInt($("p-a").value,10)||23;p.goal=$("p-g").value;p.pace=$("p-p").value;p.activity=parseFloat($("p-act").value);
+ A.profileCompleted=true;recalc();save();closeSheets();renderAll()}
+function saveSpecs(){const p=A.profile,w=num("sp-w"),g=num("sp-gw"),b=num("sp-bf"),m=num("sp-mm");
+ if(w!==null){p.weight=w;if(!p.startWeight)p.startWeight=w}if(g!==null){p.goalWeight=g;p.startWeight=p.weight||p.startWeight}if(b!==null)p.bf=b;if(m!==null)p.muscle=m;
+ ["sp-w","sp-gw","sp-bf","sp-mm"].forEach(i=>$(i).value="");recalc();save();renderAll()}
 
-    // Tour
-    const tourSlides = [
-      ["Physique & Auto Day", "Your split updates by day of the week and highlights muscles around your goal ring. Tap any pill to override."],
-      ["Left Menu & 00:00 Averages", "Open the left dropdown for Averages & History (where midnight rollovers are logged), Dark Mode, Log Specs, and the 500-move library."],
-      ["Baseline Setup", "Enter your name, weight, goal, and pace once so your daily calories, protein, carbs, and fats stay tailored to you."]
-    ];
-    let tourStep = 0;
+/* Food */
+let cam=null;
+function openFood(){$("food").classList.add("open");$("cam").hidden=!("BarcodeDetector"in window)}
+function stopScan(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null}$("vid").hidden=true}
+async function startCam(){const v=$("vid"),m=$("smsg");try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});v.srcObject=cam;v.hidden=false;m.textContent="Point the camera at a barcode.";
+ const det=new BarcodeDetector({formats:["upc_a","upc_e","ean_13","ean_8"]});const tick=async()=>{if(!cam)return;try{const f=await det.detect(v);if(f.length){stopScan();$("fm-code").value=f[0].rawValue;lookup();return}}catch(e){}requestAnimationFrame(tick)};requestAnimationFrame(tick)}catch(e){m.textContent="Camera unavailable. Type the barcode instead."}}
+async function lookup(){const code=$("fm-code").value.replace(/\D/g,""),m=$("smsg");if(!code){m.textContent="Enter the barcode digits first.";return}m.textContent="Looking up…";
+ try{const j=await(await fetch(`https://world.openfoodfacts.org/api/v0/product/${code}.json`)).json();
+  if(j.status===1&&j.product){const n=j.product.nutriments||{},per=n["energy-kcal_serving"]!=null?"_serving":"_100g";
+   $("fm-n").value=j.product.product_name||`Item ${code}`;$("fm-c").value=Math.round(n["energy-kcal"+per]||0);$("fm-p").value=Math.round(n["proteins"+per]||0);$("fm-cb").value=Math.round(n["carbohydrates"+per]||0);$("fm-f").value=Math.round(n["fat"+per]||0);
+   m.textContent=`Loaded ${per==="_serving"?"per serving":"per 100 g"}. Check the amounts, then log.`}else m.textContent="Barcode not found. Enter values below."}catch(e){m.textContent="Lookup failed. Check your connection or enter values below."}}
+function logMeal(m){rollover();const t=A.today;t.cals+=m.cals;t.pro+=m.pro;t.carb+=m.carb;t.fat+=m.fat;t.meals.unshift(m);save();renderAll()}
+function addFood(){const m={name:$("fm-n").value.trim()||"Meal",cals:num("fm-c")||0,pro:num("fm-p")||0,carb:num("fm-cb")||0,fat:num("fm-f")||0};
+ if($("fm-s").checked)A.storedMeals.unshift(m);logMeal(m);["fm-n","fm-c","fm-p","fm-cb","fm-f","fm-code"].forEach(i=>$(i).value="");closeSheets()}
 
-    function openTour() {
-      tourStep = 0;
-      paintTour();
-      document.getElementById("tour-modal").classList.add("open");
-    }
-    function paintTour() {
-      document.getElementById("tour-counter").textContent = `${tourStep + 1} / ${tourSlides.length}`;
-      document.getElementById("tour-title").textContent = tourSlides[tourStep][0];
-      document.getElementById("tour-desc").textContent = tourSlides[tourStep][1];
-      document.getElementById("tour-next").textContent = tourStep === tourSlides.length - 1 ? "Set Up Profile" : "Next";
-    }
-    function tourNext() {
-      if (tourStep < tourSlides.length - 1) { tourStep++; paintTour(); }
-      else completeTour(true);
-    }
-    function tourBack() {
-      if (tourStep > 0) { tourStep--; paintTour(); }
-    }
-    function completeTour(openProfileAfter = false) {
-      appData.tourCompleted = true;
-      saveAppData();
-      document.getElementById("tour-modal").classList.remove("open");
-      if (openProfileAfter && !appData.profileCompleted) openProfileSetup();
-    }
+/* Training */
+function addSet(){const w=num("ew"),r=num("er");if(w===null||!r)return;A.sets.push({d:dk(),ex:+$("ex").value,w,r});$("er").value="";save();renderTrain()}
+function renderTrain(){const id=+$("ex").value,t=dk(),prev=[...A.sets].reverse().find(s=>s.ex===id&&s.d!==t);
+ $("last").textContent=prev?`Last time (${prev.d}): ${prev.w} lb × ${prev.r}`:"No previous sets for this exercise.";
+ const today=A.sets.map((s,i)=>({...s,i})).filter(s=>s.d===t);
+ $("sets").innerHTML=today.length?today.map(s=>`<div class="li"><div><b>${esc(MOVES[s.ex].name)}</b><small>${s.w} lb × ${s.r}</small></div><button class="btn ghost sm" data-act="del-set" data-i="${s.i}" aria-label="Delete set">Delete</button></div>`).join(""):`<p class="sub">No sets logged today. Pick an exercise above to start.</p>`}
 
-    // Profile & Coach Equations
-    function openProfileSetup() {
-      const p = appData.profile;
-      document.getElementById("p-name").value = p.name === "Athlete" ? "" : p.name;
-      document.getElementById("p-weight").value = p.weight || "";
-      document.getElementById("p-goal-weight").value = p.goalWeight || "";
-      document.getElementById("p-height").value = p.heightIn || "";
-      document.getElementById("p-age").value = p.age || "";
-      document.getElementById("p-goal").value = p.goal || "lean_bulk";
-      document.getElementById("p-pace").value = p.pace || "moderate";
-      document.getElementById("profile-modal").classList.add("open");
-    }
+/* Timer */
+let tSpan=90,tLeft=90,th=null;
+function drawT(){$("tclock").textContent=`${String(Math.floor(tLeft/60)).padStart(2,"0")}:${String(tLeft%60).padStart(2,"0")}`;$("tmode").textContent=th?"Running":"Ready";
+ const b=$("tbtn");b.textContent=th?"Stop":"Start";b.classList.toggle("run",!!th);$("tarc").style.strokeDashoffset=565.5*(1-tLeft/Math.max(1,tSpan))}
+function toggleT(){if(th){clearInterval(th);th=null}else{if(tLeft<=0)tLeft=tSpan;th=setInterval(()=>{tLeft--;if(tLeft<=0){tLeft=0;clearInterval(th);th=null;navigator.vibrate&&navigator.vibrate(300)}drawT()},1000)}drawT()}
 
-    function saveProfileBaseline() {
-      const p = appData.profile;
-      p.name = document.getElementById("p-name").value.trim() || "Athlete";
-      p.weight = parseFloat(document.getElementById("p-weight").value) || 165;
-      p.goalWeight = parseFloat(document.getElementById("p-goal-weight").value) || p.weight;
-      p.heightIn = parseFloat(document.getElementById("p-height").value) || 68;
-      p.age = parseInt(document.getElementById("p-age").value, 10) || 23;
-      p.goal = document.getElementById("p-goal").value;
-      p.pace = document.getElementById("p-pace").value;
-      appData.profileCompleted = true;
-      recalculateTargets();
-      saveAppData();
-      document.getElementById("profile-modal").classList.remove("open");
-      renderAll();
-    }
+/* Sleep */
+function drawSleep(){const span=A.sleep.span,cut=dk(new Date(Date.now()-span*864e5)),pts=A.sleep.logs.filter(l=>l.date>cut),s=$("schart");
+ document.querySelectorAll("[data-span]").forEach(b=>b.classList.toggle("active",+b.dataset.span===span));
+ if(pts.length<2){s.innerHTML=`<text x="180" y="70" text-anchor="middle" fill="var(--mu)" font-size="13">Log 2+ nights within this range to see a trend.</text>`;return}
+ const Y=h=>110-(Math.min(10,Math.max(4,h))-4)/6*90,X=i=>34+i/(pts.length-1)*310;
+ const grid=[4,6,8,10].map(h=>`<line x1="30" x2="350" y1="${Y(h)}" y2="${Y(h)}" stroke="var(--bd)" ${h===8?'stroke-dasharray="4 4"':""}/><text x="24" y="${Y(h)+4}" text-anchor="end" font-size="10" fill="var(--mu)">${h}h</text>`).join("");
+ const c=pts.map((p,i)=>`${X(i)},${Y(p.hrs)}`);
+ s.innerHTML=grid+`<polyline points="${c.join(" ")}" fill="none" stroke="var(--or)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+c.map(q=>{const[x,y]=q.split(",");return`<circle cx="${x}" cy="${y}" r="4" fill="var(--or)"/>`}).join("")+
+ `<text x="34" y="134" font-size="10" fill="var(--mu)">${pts[0].date.slice(5)}</text><text x="344" y="134" text-anchor="end" font-size="10" fill="var(--mu)">${pts[pts.length-1].date.slice(5)}</text>`}
+function saveSleep(){const h=num("sl-h");if(h===null||h<=0||h>24)return;const q=Math.min(100,Math.max(1,parseInt($("sl-q").value,10)||85)),t=dk();
+ A.sleep.logs=A.sleep.logs.filter(l=>l.date!==t);A.sleep.logs.push({date:t,hrs:h,q});A.sleep.logs.sort((a,b)=>a.date<b.date?-1:1);$("sl-h").value=$("sl-q").value="";save();drawSleep()}
 
-    function recalculateTargets() {
-      const p = appData.profile;
-      const w = p.weight || 165;
-      const weightKg = w * 0.45359237;
-      const heightCm = (p.heightIn || 68) * 2.54;
+/* Library */
+const open=new Set();
+function renderLib(){const m=$("f-m").value,e=$("f-e").value,x=$("f-x").value,l=MOVES.filter(i=>(!m||i.muscle===m)&&(!e||i.equip===e)&&(!x||i.level===x));
+ $("mc").textContent=`${l.length} exercises`;
+ $("mlist").innerHTML=l.map(i=>`<button class="mv" data-act="mv" data-i="${i.id}" aria-expanded="${open.has(i.id)}"><b style="font-size:14px">${esc(i.name)}</b><div class="sub" style="color:var(--or);font-weight:700;margin-top:2px">${i.muscle} · ${i.equip} · ${i.level}</div><div class="d"><div><b>Prescription:</b> ${i.scheme}</div><div style="margin-top:4px"><b>Cue:</b> ${esc(i.cue)}</div></div></button>`).join("")||`<p class="sub">No exercises match these filters.</p>`}
 
-      let bmr = 10 * weightKg + 6.25 * heightCm - 5 * (p.age || 23) + 5;
-      if (p.bf !== null && p.bf > 0 && p.bf < 60) {
-        const lbmKg = weightKg * (1 - p.bf / 100);
-        bmr = 370 + 21.6 * lbmKg;
-      }
+function renderAll(){
+ const d=dark();document.body.classList.toggle("dark",d);$("theme").textContent=`Dark mode: ${d?"on":"off"}`;
+ const p=A.profile,t=A.targets,td=A.today;$("uname").textContent=p.name;
+ const sp=A.splitOverride||autoSplit();$("split-h").textContent=`Today: ${SPL[sp]}`;$("split-t").textContent=SPL[sp];
+ $("split-s").textContent=A.splitOverride?"Manual override":"Set by day of week. Tap to override.";
+ document.querySelectorAll("[data-split]").forEach(b=>b.classList.toggle("active",b.dataset.split===sp));
+ document.querySelectorAll(".muscle").forEach(b=>b.classList.toggle("on",b.dataset.m===sp));
+ $("h-cur").textContent=p.weight?`${p.weight} lb`:"—";$("h-goal").textContent=p.goalWeight?`${p.goalWeight} lb`:"—";$("h-bf").textContent=p.bf!==null?`${p.bf}%`:"—";
+ let pc=0;if(p.weight&&p.goalWeight&&p.startWeight){const span=p.startWeight-p.goalWeight;pc=span===0?100:Math.max(0,Math.min(100,Math.round((p.startWeight-p.weight)/span*100)))}
+ $("pct").textContent=`${pc}%`;$("pct").setAttribute("aria-label",`${pc}% of the way to goal weight`);$("arc").style.strokeDashoffset=842*(1-pc/100);
+ const M=[["Protein",td.pro,t.protein,"var(--or)","g"],["Calories",td.cals,t.calories,"var(--bl)",""],["Carbs",td.carb,t.carbs,"var(--gr)","g"],["Fats",td.fat,t.fat,"var(--am)","g"]];
+ $("macros").innerHTML=M.map(([n,v,g,c,u])=>`<div class="tile"><small>${n}</small><div class="v">${Math.round(v)} / ${g}${u}</div><div class="bar" role="progressbar" aria-label="${n}" aria-valuenow="${Math.round(v)}" aria-valuemax="${g}"><i style="width:${Math.min(100,v/Math.max(1,g)*100)}%;background:${c}"></i></div></div>`).join("");
+ const gl={lean_bulk:"Lean bulk",dirty_bulk:"Dirty bulk",cut:"Cut",tone:"Tone"}[p.goal],pl=p.pace[0].toUpperCase()+p.pace.slice(1);
+ $("goal-pill").textContent=`${gl} · ${pl}`;$("plan").textContent=`${t.calories} kcal, ${t.protein}g protein, ${t.carbs}g carbs, ${t.fat}g fat. Training: ${t.style}.`;
+ $("eq").textContent=t.eq||"Mifflin-St Jeor";
+ $("tbreak").innerHTML=`<div><b>Goal:</b> ${gl} (${pl} pace)</div><div><b>Activity multiplier:</b> ×${p.activity}</div><div><b>BMR / TDEE:</b> ${t.bmr} / ${t.tdee} kcal</div><div><b>Daily macros:</b> ${t.calories} kcal · ${t.protein}g P · ${t.carbs}g C · ${t.fat}g F</div><div><b>Training:</b> ${esc(t.style)}</div>`;
+ const L=A.historyLogs,n=L.length,av=k=>n?Math.round(L.reduce((s,x)=>s+(x[k]||0),0)/n):0;
+ $("avg-n").textContent=`${n} ${n===1?"day":"days"}`;
+ $("avgs").innerHTML=[["Calories",av("cals").toLocaleString(),"var(--bl)"],["Protein",av("pro")+"g","var(--or)"],["Carbs",av("carb")+"g","var(--gr)"],["Fats",av("fat")+"g","var(--am)"]].map(([a,b,c])=>`<div class="tile"><small>Avg ${a}</small><div class="v" style="color:${c};font-size:20px">${b}</div></div>`).join("");
+ $("hist").innerHTML=n?L.map(x=>`<div class="li"><div><b>${esc(x.date)}</b><small>${x.pro}g P · ${x.carb}g C · ${x.fat}g F</small></div><b style="color:var(--or)">${x.cals} kcal</b></div>`).join(""):`<p class="sub">Finished days show up here automatically after midnight.</p>`;
+ $("stored").innerHTML=A.storedMeals.length?A.storedMeals.map((m,i)=>`<div class="li"><div><b>${esc(m.name)}</b><small>${m.pro}g P · ${m.cals} kcal · ${m.carb}g C · ${m.fat}g F</small></div><div style="display:flex;gap:6px"><button class="btn sm" data-act="log-meal" data-i="${i}">Log</button><button class="btn ghost sm" data-act="del-meal" data-i="${i}" aria-label="Delete ${esc(m.name)}">✕</button></div></div>`).join(""):`<p class="sub">No saved meals yet. Log a meal and keep "Save to saved meals" checked.</p>`;
+ $("today-m").innerHTML=td.meals.length?td.meals.map(m=>`<div class="li"><div><b>${esc(m.name)}</b><small>${m.pro}g protein · ${m.cals} kcal</small></div></div>`).join(""):`<p class="sub">Nothing logged yet today.</p>`;
+ renderLib();renderTrain();drawSleep();drawT()}
 
-      const tdee = bmr * (p.goal === "dirty_bulk" ? 1.6 : 1.55);
-      const paceFactor = { slow: 0.65, moderate: 1.0, fast: 1.4 }[p.pace] || 1.0;
+/* Events */
+$("mbtn").onclick=e=>{e.stopPropagation();const o=$("dd").classList.toggle("open");$("mbtn").setAttribute("aria-expanded",o)};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenu();closeSheets()}});
+document.addEventListener("click",e=>{
+ if(!e.target.closest(".menu"))closeMenu();
+ if(e.target.classList&&e.target.classList.contains("sheet")){closeSheets();return}
+ const el=e.target.closest("[data-view],[data-split],[data-span],[data-food],[data-close],[data-t],[data-act]");if(!el)return;const D=el.dataset,i=+D.i;
+ if(D.view)goView(D.view);
+ else if(D.split){A.splitOverride=D.split;save();renderAll()}
+ else if(D.span){A.sleep.span=+D.span;save();drawSleep()}
+ else if(D.food!==undefined){closeMenu();openFood()}
+ else if(D.close!==undefined)closeSheets();
+ else if(D.t){clearInterval(th);th=null;tSpan=tLeft=+D.t;drawT()}
+ else if(D.act==="mv"){open.has(i)?open.delete(i):open.add(i);renderLib()}
+ else if(D.act==="log-meal")logMeal({...A.storedMeals[i]});
+ else if(D.act==="del-meal"){A.storedMeals.splice(i,1);save();renderAll()}
+ else if(D.act==="del-set"){A.sets.splice(i,1);save();renderTrain()}});
+$("theme").onclick=()=>{A.dark=!dark();save();renderAll()};
+$("open-profile").onclick=openProfile;$("adj").onclick=openProfile;$("save-profile").onclick=saveProfile;$("save-specs").onclick=saveSpecs;
+$("add-food").onclick=addFood;$("lookup").onclick=lookup;$("cam").onclick=startCam;
+$("add-set").onclick=addSet;$("ex").onchange=renderTrain;$("tbtn").onclick=toggleT;$("save-sleep").onclick=saveSleep;
+["f-m","f-e","f-x"].forEach(i=>$(i).onchange=renderLib);
+$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(A,null,2)],{type:"application/json"}));a.download=`kinetic-backup-${dk()}.json`;a.click()};
+$("import").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{A=migrate(JSON.parse(r.result));save();renderAll();alert("Backup restored.")}catch(x){alert("That file isn't a valid Kinetic backup.")}};r.readAsText(f)};
 
-      let kcalDelta = 240, proPerLb = 1.05, fatShare = 0.24, style = "Hypertrophy + Compound Overload (4-5x/wk, 6-12 reps)";
-      if (p.goal === "dirty_bulk") { kcalDelta = Math.round(460 * paceFactor); proPerLb = 0.95; fatShare = 0.29; style = "Heavy Strength & Mass Blocks (4-5x/wk, 5-10 reps)"; }
-      else if (p.goal === "cut") { kcalDelta = -Math.round(420 * paceFactor); proPerLb = 1.15; fatShare = 0.24; style = "Strength Retention + Conditioning (4x/wk + daily steps)"; }
-      else if (p.goal === "tone") { kcalDelta = -Math.round(180 * paceFactor); proPerLb = 1.1; fatShare = 0.25; style = "Full-Body / Split Sculpting + Moderate Cardio (4x/wk)"; }
-      else { kcalDelta = Math.round(240 * paceFactor); }
-
-      const calories = Math.max(1350, Math.round(tdee + kcalDelta));
-      const protein = Math.round(w * proPerLb);
-      const fat = Math.max(45, Math.round((calories * fatShare) / 9));
-      const carbs = Math.max(50, Math.round((calories - protein * 4 - fat * 9) / 4));
-
-      appData.targets = { calories, protein, carbs, fat, bmr: Math.round(bmr), tdee: Math.round(tdee), workoutStyle: style };
-    }
-
-    // Navigation & Theme
-    function toggleMenu(e) { e.stopPropagation(); document.getElementById("left-dropdown").classList.toggle("open"); }
-    document.addEventListener("click", () => document.getElementById("left-dropdown").classList.remove("open"));
-    function goView(view) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + view).classList.add("active");
-      document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-      document.getElementById("left-dropdown").classList.remove("open");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    function toggleTheme() { appData.dark = !appData.dark; saveAppData(); renderAll(); }
-    function openUpdateModal() { document.getElementById("left-dropdown").classList.remove("open"); document.getElementById("update-modal").classList.add("open"); }
-
-    // Split Auto + Override
-    function autoSplitToday() {
-      const d = new Date().getDay();
-      if (d === 1 || d === 4) return "push";
-      if (d === 2 || d === 5) return "pull";
-      if (d === 3 || d === 6) return "legs";
-      return "rest";
-    }
-    function setSplitOverride(s) { appData.splitOverride = s; saveAppData(); renderAll(); }
-
-    // Movement Library (500 expandable movements)
-    const movements = (function generateMovements() {
-      const muscles = ["Chest", "Back", "Delts", "Biceps", "Triceps", "Legs", "Core"];
-      const equips = ["Barbell", "Dumbbell", "Cable", "Machine", "Bodyweight"];
-      const intensities = ["Moderate", "High", "Peak Load"];
-      const exps = ["Beginner", "Intermediate", "Advanced"];
-      const angles = ["Flat", "Incline", "Decline", "Seated", "Standing", "Single-Arm", "Pause", "Tempo"];
-      const actions = ["Press", "Row", "Fly", "Raise", "Curl", "Extension", "Squat", "Lunge", "Pull", "Crunch"];
-      const arr = [];
-      for (let i = 1; i <= 500; i++) {
-        const muscle = muscles[i % muscles.length];
-        const equip = equips[(i * 3) % equips.length];
-        const intensity = intensities[(i * 5) % intensities.length];
-        const experience = exps[(i * 7) % exps.length];
-        arr.push({
-          id: i,
-          name: `${angles[i % angles.length]} ${equip} ${muscle} ${actions[(i * 2) % actions.length]} #${i}`,
-          muscle, equip, intensity, experience,
-          scheme: intensity === "Peak Load" ? "4 sets × 5–7 reps (2.5–3 min rest)" : "3–4 sets × 8–12 reps (90s rest)",
-          desc: `Targets ${muscle.toLowerCase()} fibers using ${equip.toLowerCase()} resistance. Control the negative for 2–3 seconds and drive smoothly through full range.`
-        });
-      }
-      return arr;
-    })();
-    const expandedMoveIds = new Set();
-    function toggleExpandMove(id) {
-      if (expandedMoveIds.has(id)) expandedMoveIds.delete(id);
-      else expandedMoveIds.add(id);
-      renderMovements();
-    }
-    function renderMovements() {
-      const m = document.getElementById("f-muscle").value;
-      const e = document.getElementById("f-equip").value;
-      const i = document.getElementById("f-intensity").value;
-      const x = document.getElementById("f-exp").value;
-      const list = movements.filter(item =>
-        (m === "all" || item.muscle === m) && (e === "all" || item.equip === e) &&
-        (i === "all" || item.intensity === i) && (x === "all" || item.experience === x)
-      );
-      document.getElementById("move-count").textContent = `${list.length} Moves`;
-      document.getElementById("movements-list").innerHTML = list.slice(0, 30).map(item => {
-        const isOpen = expandedMoveIds.has(item.id);
-        return `
-          <div class="move-card ${isOpen ? "expanded" : ""}" onclick="toggleExpandMove(${item.id})">
-            <div class="move-top">
-              <div class="move-anim-stage" aria-hidden="true">
-                <svg width="56" height="56" viewBox="0 0 60 60">
-                  <line x1="10" y1="50" x2="50" y2="50" stroke="#FF5A1F" stroke-width="2" stroke-opacity="0.35"/>
-                  <g>
-                    <animateTransform attributeName="transform" type="translate" values="0 7; 0 -7; 0 7" dur="1.7s" repeatCount="indefinite"/>
-                    <circle cx="30" cy="18" r="5" fill="#FF5A1F"/>
-                    <line x1="30" y1="23" x2="30" y2="39" stroke="#FF5A1F" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="14" y1="29" x2="46" y2="29" stroke="#FF5A1F" stroke-width="3" stroke-linecap="round"/>
-                  </g>
-                </svg>
-              </div>
-              <div style="flex:1;">
-                <div style="font-size:14px;font-weight:800;">${item.name}</div>
-                <div style="font-size:11px;font-weight:700;color:var(--orange);margin-top:2px;">
-                  ${item.muscle} · ${item.equip} · ${item.intensity} · ${item.experience}
-                </div>
-                <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${isOpen ? "Tap to collapse" : "Tap to expand details"}</div>
-              </div>
-            </div>
-            <div class="move-details">
-              <div><strong>Target Muscle:</strong> ${item.muscle}</div>
-              <div><strong>Equipment:</strong> ${item.equip}</div>
-              <div><strong>Prescription:</strong> ${item.scheme}</div>
-              <div style="margin-top:4px;"><strong>Cue:</strong> ${item.desc}</div>
-            </div>
-          </div>
-        `;
-      }).join("") + (list.length > 30 ? `<div style="text-align:center;font-size:12px;color:var(--text-muted);padding:8px;">Showing first 30 of ${list.length} movements.</div>` : "");
-    }
-
-    // Food & Scanner
-    function openFoodModal(mode) { document.getElementById("food-modal").classList.add("open"); setFoodMode(mode); }
-    function setFoodMode(mode) {
-      const scan = mode === "scan";
-      document.getElementById("scan-box").style.display = scan ? "block" : "none";
-      document.getElementById("btn-mode-manual").className = scan ? "btn-sm" : "btn-sm-orange";
-      document.getElementById("btn-mode-scan").className = scan ? "btn-sm-orange" : "btn-sm";
-      if (!scan) stopScan();
-    }
-    let camStream = null;
-    async function startBarcodeCamera() {
-      const msg = document.getElementById("scan-msg");
-      const vid = document.getElementById("scanner-video");
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        vid.srcObject = camStream;
-        msg.textContent = "Camera live — point at barcode...";
-        if ("BarcodeDetector" in window) {
-          const det = new BarcodeDetector({ formats: ["upc_a", "upc_e", "ean_13", "ean_8"] });
-          const tick = async () => {
-            if (!camStream) return;
-            try {
-              const found = await det.detect(vid);
-              if (found.length) {
-                stopScan();
-                await fetchBarcode(found[0].rawValue);
-                return;
-              }
-            } catch (_) {}
-            requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        } else {
-          msg.textContent = "Use 'Label Photo' or enter macros below.";
-        }
-      } catch { msg.textContent = "Camera unavailable — use 'Label Photo' or enter manually."; }
-    }
-    function stopScan() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
-    async function fetchBarcode(code) {
-      const msg = document.getElementById("scan-msg");
-      try {
-        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${code}.json`);
-        const json = await res.json();
-        if (json.status === 1 && json.product) {
-          const n = json.product.nutriments || {};
-          document.getElementById("fm-name").value = json.product.product_name || `Item ${code}`;
-          document.getElementById("fm-cal").value = Math.round(n["energy-kcal_serving"] || n["energy-kcal_100g"] || 0);
-          document.getElementById("fm-pro").value = Math.round(n.proteins_serving || n.proteins_100g || 0);
-          document.getElementById("fm-carb").value = Math.round(n.carbohydrates_serving || n.carbohydrates_100g || 0);
-          document.getElementById("fm-fat").value = Math.round(n.fat_serving || n.fat_100g || 0);
-          msg.textContent = "Nutrition loaded! Tap Save Food.";
-        } else msg.textContent = "Barcode not found—enter values below.";
-      } catch { msg.textContent = "Lookup failed—enter values below."; }
-    }
-    function onLabelFile(e) {
-      const f = e.target.files[0];
-      if (f) document.getElementById("scan-msg").textContent = `Photo "${f.name}" selected—enter label numbers below.`;
-    }
-    function addFood() {
-      checkMidnightRollover();
-      const name = document.getElementById("fm-name").value.trim() || "Logged Meal";
-      const cals = parseFloat(document.getElementById("fm-cal").value) || 0;
-      const pro = parseFloat(document.getElementById("fm-pro").value) || 0;
-      const carb = parseFloat(document.getElementById("fm-carb").value) || 0;
-      const fat = parseFloat(document.getElementById("fm-fat").value) || 0;
-      const storeIt = document.getElementById("fm-store").checked;
-      const entry = { name, cals, pro, carb, fat };
-      logStoredMeal(entry);
-      if (storeIt) appData.storedMeals.unshift(entry);
-      ["fm-name", "fm-cal", "fm-pro", "fm-carb", "fm-fat"].forEach(id => document.getElementById(id).value = "");
-      saveAppData();
-      stopScan();
-      document.getElementById("food-modal").classList.remove("open");
-      renderAll();
-    }
-    function logStoredMeal(m) {
-      checkMidnightRollover();
-      appData.today.cals += m.cals;
-      appData.today.pro += m.pro;
-      appData.today.carb += m.carb;
-      appData.today.fat += m.fat;
-      appData.today.meals.unshift(m);
-      saveAppData();
-      renderAll();
-    }
-
-    // Circle Timer
-    let tSpan = 90, tLeft = 90, tHandle = null;
-    function presetTimer(sec) { clearInterval(tHandle); tHandle = null; tSpan = sec; tLeft = sec; drawTimer(false); }
-    function toggleTimer() {
-      if (tHandle) { clearInterval(tHandle); tHandle = null; drawTimer(false); }
-      else {
-        if (tLeft <= 0) tLeft = tSpan;
-        drawTimer(true);
-        tHandle = setInterval(() => {
-          tLeft--;
-          if (tLeft <= 0) { tLeft = 0; clearInterval(tHandle); tHandle = null; drawTimer(false); }
-          else drawTimer(true);
-        }, 1000);
-      }
-    }
-    function drawTimer(active) {
-      const mm = String(Math.floor(tLeft / 60)).padStart(2, "0");
-      const ss = String(tLeft % 60).padStart(2, "0");
-      document.getElementById("timer-clock").textContent = `${mm}:${ss}`;
-      document.getElementById("timer-mode").textContent = active ? "RUNNING" : "READY";
-      const btn = document.getElementById("timer-toggle-btn");
-      btn.textContent = active ? "STOP" : "START";
-      btn.classList.toggle("running", active);
-      document.getElementById("timer-arc").style.strokeDashoffset = 565.5 * (1 - (tLeft / Math.max(1, tSpan)));
-    }
-
-    // Sleep
-    function setSleepSpan(days) { appData.sleep.span = days; saveAppData(); drawSleep(); }
-    function saveSleep() {
-      const hrs = parseFloat(document.getElementById("sl-hrs").value);
-      const q = parseInt(document.getElementById("sl-q").value, 10) || 85;
-      if (isNaN(hrs)) return;
-      appData.sleep.logs.push({ hrs, q });
-      document.getElementById("sl-hrs").value = "";
-      document.getElementById("sl-q").value = "";
-      saveAppData();
-      drawSleep();
-    }
-    function drawSleep() {
-      const span = appData.sleep.span || 7;
-      [7, 14, 30].forEach(d => document.getElementById("sr-" + d).classList.toggle("active", d === span));
-      const ptsData = appData.sleep.logs.slice(-span);
-      const svg = document.getElementById("sleep-chart");
-      if (ptsData.length < 2) {
-        svg.innerHTML = `<text x="180" y="65" text-anchor="middle" fill="#6E675F" font-size="13">Log at least 2 nights to plot ${span}-day sleep trend.</text>`;
-        return;
-      }
-      const hi = Math.max(9, ...ptsData.map(x => x.hrs));
-      const lo = Math.min(4, ...ptsData.map(x => x.hrs));
-      const coords = ptsData.map((item, idx) => {
-        const x = 16 + (idx / (ptsData.length - 1)) * 328;
-        const y = 104 - ((item.hrs - lo) / Math.max(1, hi - lo)) * 80;
-        return `${x},${y}`;
-      });
-      svg.innerHTML = `<polyline points="${coords.join(" ")}" fill="none" stroke="#FF5A1F" stroke-width="3" stroke-linecap="round"/>` +
-        coords.map(c => { const [cx, cy] = c.split(","); return `<circle cx="${cx}" cy="${cy}" r="4" fill="#FF5A1F"/>`; }).join("");
-    }
-
-    // Specs
-    function saveSpecsFromForm() {
-      const w = parseFloat(document.getElementById("sp-w").value);
-      const gw = parseFloat(document.getElementById("sp-gw").value);
-      const bf = parseFloat(document.getElementById("sp-bf").value);
-      const mm = parseFloat(document.getElementById("sp-mm").value);
-      if (!isNaN(w)) appData.profile.weight = w;
-      if (!isNaN(gw)) appData.profile.goalWeight = gw;
-      if (!isNaN(bf)) appData.profile.bf = bf;
-      if (!isNaN(mm)) appData.profile.muscle = mm;
-      recalculateTargets();
-      saveAppData();
-      renderAll();
-    }
-
-    const goalLabels = { lean_bulk: "Lean Bulk", dirty_bulk: "Dirty Bulk", cut: "Cut", tone: "Tone" };
-
-    function renderAll() {
-      document.body.classList.toggle("dark", !!appData.dark);
-      document.getElementById("theme-state").textContent = appData.dark ? "On" : "Off";
-      document.getElementById("header-user-name").textContent = appData.profile.name || "Athlete";
-
-      const split = appData.splitOverride || autoSplitToday();
-      const splitTitleMap = { push: "Push Day", pull: "Pull Day", legs: "Leg Day", rest: "Rest Day" };
-      document.getElementById("split-heading").textContent = `Today: ${splitTitleMap[split]}`;
-      document.getElementById("split-sub").textContent = appData.splitOverride
-        ? "Manual day override active"
-        : "Auto-updated by day of week — tap any day to override";
-      document.querySelectorAll(".split-pill").forEach(el => el.classList.toggle("active", el.dataset.split === split));
-      document.querySelectorAll(".muscle").forEach(el => el.classList.toggle("active-muscle", el.dataset.m === split));
-
-      const w = appData.profile.weight;
-      const gw = appData.profile.goalWeight;
-      const bf = appData.profile.bf;
-      document.getElementById("hero-cur-w").textContent = w ? `${w} lb` : "—";
-      document.getElementById("hero-goal-w").textContent = gw ? `${gw} lb` : "—";
-      document.getElementById("hero-bf-val").textContent = bf !== null ? `${bf}%` : "—";
-
-      let pct = 0;
-      if (w && gw && gw > 0) {
-        pct = Math.max(0, Math.min(100, Math.round((1 - Math.abs(gw - w) / Math.max(gw, w)) * 100)));
-      }
-      document.getElementById("goal-ring-pct").textContent = `${pct}%`;
-      document.getElementById("goal-arc").style.strokeDashoffset = 842 * (1 - pct / 100);
-
-      const t = appData.targets;
-      document.getElementById("d-pro").textContent = Math.round(appData.today.pro);
-      document.getElementById("t-pro").textContent = t.protein;
-      document.getElementById("bar-pro").style.width = `${Math.min(100, (appData.today.pro / Math.max(1, t.protein)) * 100)}%`;
-
-      document.getElementById("d-cal").textContent = Math.round(appData.today.cals);
-      document.getElementById("t-cal").textContent = t.calories;
-      document.getElementById("bar-cal").style.width = `${Math.min(100, (appData.today.cals / Math.max(1, t.calories)) * 100)}%`;
-
-      document.getElementById("d-carb").textContent = Math.round(appData.today.carb);
-      document.getElementById("t-carb").textContent = t.carbs;
-      document.getElementById("bar-carb").style.width = `${Math.min(100, (appData.today.carb / Math.max(1, t.carbs)) * 100)}%`;
-
-      document.getElementById("d-fat").textContent = Math.round(appData.today.fat);
-      document.getElementById("t-fat").textContent = t.fat;
-      document.getElementById("bar-fat").style.width = `${Math.min(100, (appData.today.fat / Math.max(1, t.fat)) * 100)}%`;
-
-      const gLabel = goalLabels[appData.profile.goal] || "Lean Bulk";
-      const pLabel = appData.profile.pace.charAt(0).toUpperCase() + appData.profile.pace.slice(1);
-      document.getElementById("home-goal-pill").textContent = `${gLabel} · ${pLabel}`;
-      document.getElementById("home-coach-copy").textContent =
-        `Daily targets for ${appData.profile.name}: ${t.calories} kcal, ${t.protein}g protein, ${t.carbs}g carbs, ${t.fat}g fat. Focus: ${t.workoutStyle}.`;
-
-      document.getElementById("coach-breakdown").innerHTML =
-        `<div><strong>Goal & Timeline:</strong> ${gLabel} (${pLabel} pace)</div>
-         <div><strong>Estimated BMR / TDEE:</strong> ${t.bmr} / ${t.tdee} kcal</div>
-         <div><strong>Daily Macros:</strong> ${t.calories} kcal · ${t.protein}g P · ${t.carbs}g C · ${t.fat}g F</div>
-         <div><strong>Training Focus:</strong> ${t.workoutStyle}</div>`;
-
-      // Averages & History
-      const logs = appData.historyLogs;
-      const count = logs.length;
-      document.getElementById("menu-days-count").textContent = `${count}d`;
-      document.getElementById("avg-days-badge").textContent = `${count} ${count === 1 ? "Day" : "Days"} Logged`;
-
-      const avg = (key) => count ? Math.round(logs.reduce((s, x) => s + (x[key] || 0), 0) / count) : 0;
-      document.getElementById("avg-cals").textContent = avg("cals").toLocaleString();
-      document.getElementById("avg-pro").textContent = `${avg("pro")}g`;
-      document.getElementById("avg-carbs").textContent = `${avg("carb")}g`;
-      document.getElementById("avg-fats").textContent = `${avg("fat")}g`;
-
-      document.getElementById("history-days-list").innerHTML = count
-        ? logs.map(d => `
-            <div class="list-row">
-              <div>
-                <div style="font-size:13px;font-weight:700;">${d.date}</div>
-                <div style="font-size:11px;color:var(--text-muted);">${d.pro}g P · ${d.carb}g C · ${d.fat}g F</div>
-              </div>
-              <div style="font-size:13px;font-weight:800;color:var(--orange);">${d.cals} kcal</div>
-            </div>
-          `).join("")
-        : `<p style="font-size:13px;color:var(--text-muted);">Completed days will appear here automatically at 00:00.</p>`;
-
-      // Stored & Today Meals
-      document.getElementById("menu-meal-count").textContent = appData.storedMeals.length;
-      document.getElementById("stored-meals-container").innerHTML = appData.storedMeals.length
-        ? appData.storedMeals.map(m => `
-            <div class="list-row">
-              <div>
-                <div style="font-size:13px;font-weight:700;">${m.name}</div>
-                <div style="font-size:11px;color:var(--text-muted);">${m.pro}g P · ${m.cals} kcal · ${m.carb}g C · ${m.fat}g F</div>
-              </div>
-              <button class="btn-sm-orange" onclick='logStoredMeal(${JSON.stringify(m)})'>+ Log</button>
-            </div>
-          `).join("")
-        : `<p style="font-size:13px;color:var(--text-muted);">No stored meals yet.</p>`;
-
-      document.getElementById("today-meals-container").innerHTML = appData.today.meals.length
-        ? appData.today.meals.map(m => `
-            <div class="list-row">
-              <div>
-                <div style="font-size:13px;font-weight:700;">${m.name}</div>
-                <div style="font-size:11px;color:var(--text-muted);">${m.pro}g protein · ${m.cals} kcal</div>
-              </div>
-            </div>
-          `).join("")
-        : `<p style="font-size:13px;color:var(--text-muted);">No meals logged yet today.</p>`;
-
-      drawSleep();
-    }
-
-    renderMovements();
-    renderAll();
-  </script>
+$("ex").innerHTML=MOVES.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("");
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#FF5A1F"/><path d="M132 104H208V232L322 104H412L276 252L420 408H326L208 276V408H132V104Z" fill="#fff"/></svg>`;
+$("icon").href=$("touch").href="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+if(!A.targets.bmr)recalc();
+renderAll();
+const seen=(()=>{try{return sessionStorage.getItem("k")}catch(e){return 1}})();
+function endSplash(){$("splash").classList.add("out");setTimeout(()=>{$("splash").style.display="none";if(!A.profileCompleted)openProfile()},500);try{sessionStorage.setItem("k","1")}catch(e){}}
+if(seen){$("splash").style.display="none";if(!A.profileCompleted)openProfile()}else setTimeout(endSplash,900);
+</script>
 </body>
 </html>
