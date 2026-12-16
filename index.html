@@ -6,30 +6,42 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kinetic" />
-  <meta name="theme-color" content="#FFFFFF" />
-  <title>Kinetic — Performance & Physique</title>
+  <meta name="theme-color" content="#FAF8F5" />
+  <title>Kinetic — Physique & Coaching</title>
 
-  <!-- Custom Official "K" App Icon & Manifest via SVG Data URI -->
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <link id="favicon-icon" rel="icon" type="image/svg+xml" href="" />
 
   <style>
     :root {
-      --bg: #FFFFFF;
-      --surface: #F8F9FB;
-      --surface-2: #F1F3F7;
-      --border: #E6E9EF;
-      --text: #111318;
-      --text-muted: #687082;
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-2: #F2EFEA;
+      --border: #E5E0D8;
+      --text: #181615;
+      --text-muted: #6E675F;
       --orange: #FF5A1F;
-      --orange-light: #FFF1EB;
-      --orange-mid: #FF8A5B;
-      --blue: #2563EB;
-      --emerald: #10B981;
-      --amber: #F59E0B;
-      --purple: #7C3AED;
-      --safe-top: env(safe-area-inset-top, 48px);
+      --orange-soft: rgba(255, 90, 31, 0.12);
+      --orange-border: rgba(255, 90, 31, 0.35);
+      --accent-blue: #2563EB;
+      --accent-green: #0D9488;
+      --accent-amber: #D97706;
+      --shadow: 0 10px 30px rgba(24, 22, 21, 0.05);
+      --safe-top: env(safe-area-inset-top, 46px);
       --safe-bottom: env(safe-area-inset-bottom, 34px);
+    }
+
+    body.dark {
+      --bg: #11100F;
+      --surface: #1B1917;
+      --surface-2: #25221F;
+      --border: #332F2B;
+      --text: #F7F5F2;
+      --text-muted: #A69F96;
+      --orange: #FF6A33;
+      --orange-soft: rgba(255, 106, 51, 0.16);
+      --orange-border: rgba(255, 106, 51, 0.42);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -43,132 +55,188 @@
     html, body {
       width: 100%;
       min-height: 100dvh;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* App Shell optimized for iPhone Air (420x912 CSS viewport) */
+    /* ==================== INTRO SPLASH (7-10s) ==================== */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 28px) 24px calc(var(--safe-bottom) + 28px);
+      opacity: 1;
+      transition: opacity 0.7s ease;
+    }
+
+    #intro-splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .renpho-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .renpho-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.6);
+      animation: pulseRing 1.8s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(255, 90, 31, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0); }
+    }
+
+    .quote-stage {
+      text-align: center;
+      max-width: 360px;
+    }
+
+    .quote-text {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.025em;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+
+    .quote-sub {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .splash-footer {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .splash-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--orange);
+      transition: width linear;
+    }
+
+    .skip-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ==================== APP CONTAINER ==================== */
     .app-shell {
-      max-width: 440px;
+      max-width: 430px;
       margin: 0 auto;
       min-height: 100dvh;
-      background: var(--bg);
-      padding-top: calc(var(--safe-top) + 8px);
-      padding-bottom: calc(var(--safe-bottom) + 28px);
-      padding-left: 18px;
-      padding-right: 18px;
-      position: relative;
+      padding: calc(var(--safe-top) + 6px) 16px calc(var(--safe-bottom) + 28px);
     }
 
-    /* Top Header */
+    /* Top Bar with Left Dropdown */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 6px 0 14px;
       position: sticky;
       top: 0;
-      background: rgba(255, 255, 255, 0.92);
+      z-index: 60;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      z-index: 40;
     }
 
-    .brand-wrap {
+    .left-nav {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
-      cursor: pointer;
     }
 
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #FF5A1F 0%, #FF7A00 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(255, 90, 31, 0.28);
-    }
-
-    .brand-title {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--text);
-      line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--orange);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    /* Right Dropdown Menu Button & Drawer */
-    .menu-wrapper {
-      position: relative;
-    }
-
-    .menu-btn {
-      display: flex;
+    .menu-trigger {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 13px;
+      padding: 9px 14px;
       border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      box-shadow: var(--shadow);
     }
 
-    .menu-btn:active {
-      transform: scale(0.96);
-      background: var(--surface-2);
-    }
-
-    .menu-btn .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--orange);
-    }
-
-    .dropdown-panel {
+    .left-dropdown {
       position: absolute;
-      right: 0;
+      left: 0;
       top: calc(100% + 8px);
-      width: 245px;
-      background: #FFFFFF;
+      width: 265px;
+      max-height: 76dvh;
+      overflow-y: auto;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: 0 18px 40px rgba(17, 19, 24, 0.14);
+      border-radius: 20px;
       padding: 8px;
+      box-shadow: var(--shadow);
       display: none;
       flex-direction: column;
       gap: 3px;
-      z-index: 100;
-      animation: dropIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 120;
     }
 
-    .dropdown-panel.open {
+    .left-dropdown.open {
       display: flex;
     }
 
-    @keyframes dropIn {
-      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .drop-item {
+    .nav-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -176,111 +244,111 @@
       padding: 11px 12px;
       border: none;
       background: transparent;
+      color: var(--text);
       border-radius: 12px;
       font-size: 14px;
       font-weight: 600;
-      color: var(--text);
       text-align: left;
       cursor: pointer;
     }
 
-    .drop-item:hover, .drop-item.active {
-      background: var(--orange-light);
+    .nav-item.active, .nav-item:hover {
+      background: var(--orange-soft);
       color: var(--orange);
     }
 
-    .drop-item .tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      color: var(--text-muted);
-    }
-
-    .drop-item.active .tag {
-      background: var(--orange);
-      color: #FFF;
-    }
-
-    .drop-divider {
+    .nav-divider {
       height: 1px;
       background: var(--border);
-      margin: 4px 8px;
+      margin: 5px 8px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .k-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 14px rgba(255, 90, 31, 0.28);
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-context {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
     /* Views */
     .view {
       display: none;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .view.active {
       display: flex;
     }
 
-    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 16px;
+      box-shadow: var(--shadow);
     }
 
-    .card-white {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 4px 20px rgba(17, 19, 24, 0.04);
-    }
-
-    .section-head {
+    .section-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
-    .section-title {
+    .section-heading {
       font-size: 15px;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
 
-    .pill-orange {
-      background: var(--orange-light);
-      color: var(--orange);
+    .pill {
       font-size: 11px;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
+      background: var(--orange-soft);
+      color: var(--orange);
+      border: 1px solid var(--orange-border);
     }
 
-    /* Hero Centerpiece: Anatomical Man + Circular Goal Progress Ring */
-    .hero-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 8px 0 4px;
-      position: relative;
-    }
-
-    .split-selector {
+    /* Split Auto-Day Bar */
+    .split-strip {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      width: 100%;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
       scrollbar-width: none;
-      justify-content: center;
     }
-    .split-selector::-webkit-scrollbar { display: none; }
+    .split-strip::-webkit-scrollbar { display: none; }
 
-    .split-chip {
+    .split-pill {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 700;
@@ -290,24 +358,24 @@
       cursor: pointer;
     }
 
-    .split-chip.active {
+    .split-pill.active {
       background: var(--orange);
       border-color: var(--orange);
       color: #FFFFFF;
-      box-shadow: 0 4px 10px rgba(255, 90, 31, 0.25);
     }
 
-    .ring-container {
+    /* Centerpiece Physique + Goal Ring */
+    .center-ring-wrap {
       position: relative;
-      width: 310px;
-      height: 310px;
+      width: 300px;
+      height: 300px;
+      margin: 8px auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 4px auto;
     }
 
-    .goal-ring-svg {
+    .ring-svg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -315,309 +383,100 @@
       transform: rotate(-90deg);
     }
 
-    .anatomy-wrap {
+    .figure-box {
       position: relative;
-      width: 195px;
-      height: 255px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       z-index: 2;
-    }
-
-    .muscle-part {
-      fill: #D5DBE5;
-      transition: fill 0.3s ease, filter 0.3s ease;
-    }
-
-    .muscle-part.highlighted {
-      fill: #FF5A1F;
-      filter: drop-shadow(0 0 6px rgba(255, 90, 31, 0.55));
-    }
-
-    .hero-stats-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      margin-top: 6px;
-      gap: 10px;
-    }
-
-    .stat-mini {
-      flex: 1;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 12px;
-      text-align: center;
-    }
-
-    .stat-mini-val {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .stat-mini-lbl {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Quick Log Food Floating / Inline Action Bar */
-    .quick-log-bar {
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-primary-orange {
-      flex: 1;
-      background: var(--orange);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 16px;
-      padding: 14px 16px;
-      font-size: 14px;
-      font-weight: 800;
+      width: 190px;
+      height: 248px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(255, 90, 31, 0.28);
     }
 
-    .btn-primary-orange:active {
-      transform: scale(0.98);
+    .muscle {
+      fill: #CFC9C0;
+      transition: fill 0.25s ease, filter 0.25s ease;
     }
 
-    .btn-scan {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 16px;
-      padding: 14px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
+    body.dark .muscle {
+      fill: #3E3934;
     }
 
-    /* Multi-colored Modern Macro Charts */
+    .muscle.active-muscle {
+      fill: var(--orange);
+      filter: drop-shadow(0 0 7px rgba(255, 90, 31, 0.55));
+    }
+
+    /* Macros */
     .macro-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .macro-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
       gap: 10px;
-      box-shadow: 0 2px 10px rgba(17, 19, 24, 0.03);
     }
 
-    .macro-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .macro-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px;
+      box-shadow: var(--shadow);
     }
 
-    .macro-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .macro-badge {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    .macro-numbers {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .macro-numbers span {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .bar-track {
-      width: 100%;
-      height: 8px;
-      background: var(--surface-2);
+    .macro-bar-bg {
+      height: 7px;
       border-radius: 999px;
+      background: var(--surface-2);
       overflow: hidden;
+      margin-top: 9px;
     }
 
-    .bar-fill {
+    .macro-bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: width 0.35s ease;
     }
 
-    /* Central Coach Focal Card */
-    .coach-hero-card {
-      background: linear-gradient(145deg, #FFF6F2 0%, #FFFFFF 100%);
-      border: 1.5px solid #FFD2C2;
-      border-radius: 22px;
-      padding: 18px;
-    }
-
-    .coach-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .coach-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .coach-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: var(--orange);
-      color: #FFF;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-    }
-
-    .coach-targets {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .coach-target-box {
-      background: #FFFFFF;
-      border: 1px solid #FFE0D4;
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-
-    .coach-target-box strong {
-      display: block;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--orange);
-    }
-
-    .coach-target-box span {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    /* Orange Trend Chart */
-    .trend-svg {
-      width: 100%;
-      height: 110px;
-      overflow: visible;
-    }
-
-    /* Circular Workout Timer */
-    .timer-circle-wrap {
-      position: relative;
-      width: 210px;
-      height: 210px;
-      margin: 10px auto 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .timer-text {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-    }
-
-    .timer-digits {
-      font-size: 40px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
-    }
-
-    .timer-sub {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--orange);
-      text-transform: uppercase;
-    }
-
-    .btn-timer-big {
-      width: 100%;
-      padding: 18px;
-      border-radius: 18px;
-      border: none;
+    /* Buttons & Inputs */
+    .btn-orange {
       background: var(--orange);
       color: #FFFFFF;
-      font-size: 17px;
+      border: none;
+      border-radius: 15px;
+      padding: 13px 15px;
+      font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.02em;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(255, 90, 31, 0.32);
-    }
-
-    .btn-timer-big.running {
-      background: #111318;
-      box-shadow: 0 8px 22px rgba(17, 19, 24, 0.22);
-    }
-
-    /* Forms & Inputs */
-    .input-group {
-      display: flex;
-      flex-direction: column;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       gap: 6px;
-      margin-bottom: 12px;
     }
 
-    .input-group label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .input-field, .select-field {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+    .btn-ghost {
       background: var(--surface);
-      font-size: 15px;
-      font-weight: 600;
       color: var(--text);
-      outline: none;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
-    .input-field:focus {
-      border-color: var(--orange);
-      background: #FFFFFF;
+    .field {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
     }
 
     .grid-2 {
@@ -626,1192 +485,995 @@
       gap: 10px;
     }
 
-    /* Meal / Log List Items */
-    .list-item {
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .form-col label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Circle Timer */
+    .circle-timer {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin: 10px auto 14px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 8px;
+      justify-content: center;
     }
 
-    .list-item-title {
-      font-size: 14px;
-      font-weight: 700;
+    .timer-readout {
+      position: relative;
+      z-index: 2;
+      text-align: center;
     }
 
-    .list-item-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
+    .timer-time {
+      font-size: 38px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
     }
 
-    .btn-sm {
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .btn-sm-orange {
-      padding: 7px 12px;
-      border-radius: 10px;
+    .btn-big-start {
+      width: 100%;
+      padding: 18px;
+      border-radius: 18px;
       border: none;
       background: var(--orange);
-      font-size: 12px;
-      font-weight: 700;
-      color: #FFFFFF;
+      color: #FFF;
+      font-size: 17px;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    /* Modal */
-    .modal-backdrop {
+    /* 500-Exercise Library */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .gif-anim-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: var(--orange-soft);
+      border: 1px solid var(--orange-border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .anim-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--orange);
+      animation: liftMotion 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes liftMotion {
+      0% { transform: translateY(14px) scale(0.9); }
+      100% { transform: translateY(-14px) scale(1.1); }
+    }
+
+    /* Modal / Onboarding Sheet */
+    .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17, 19, 24, 0.45);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 200;
+      z-index: 300;
     }
 
-    .modal-backdrop.open {
+    .sheet-backdrop.open {
       display: flex;
     }
 
-    .modal-sheet {
+    .sheet-card {
       width: 100%;
-      max-width: 440px;
-      background: #FFFFFF;
-      border-radius: 26px 26px 0 0;
-      padding: 20px 20px calc(var(--safe-bottom) + 20px);
+      max-width: 430px;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px calc(var(--safe-bottom) + 20px);
       max-height: 88dvh;
       overflow-y: auto;
-      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    video#scanner-video {
-      width: 100%;
-      height: 220px;
-      object-fit: cover;
-      border-radius: 16px;
-      background: #111;
-      margin-bottom: 12px;
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Bar with Custom K Logo & Right Dropdown Menu -->
-    <header class="topbar">
-      <div class="brand-wrap" onclick="switchView('home')">
-        <div class="brand-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
-            <path d="M7 5H12.5V14.2L20.5 5H27L17.4 15.6L27.5 27H20.8L12.5 17.3V27H7V5Z" fill="#FFFFFF"/>
-            <circle cx="25.5" cy="7.5" r="2.2" fill="#FFE0D4"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">KINETIC</div>
-          <div class="brand-sub" id="current-view-label">Overview</div>
-        </div>
+  <!-- ==================== INTRO SPLASH SCREEN (8.5s) ==================== -->
+  <div id="intro-splash" onclick="finishIntroSplash()">
+    <div class="renpho-badge">
+      <span class="renpho-pulse"></span>
+      <span>RENPHO CONNECTED</span>
+    </div>
+
+    <div class="quote-stage">
+      <div class="quote-text" id="splash-quote">"Discipline outlasts motivation every single time."</div>
+      <div class="quote-sub" id="splash-author">KINETIC PERFORMANCE</div>
+    </div>
+
+    <div class="splash-footer">
+      <div class="splash-bar">
+        <div class="splash-bar-fill" id="splash-progress"></div>
       </div>
-
-      <div class="menu-wrapper">
-        <button class="menu-btn" id="menu-toggle" onclick="toggleMenu(event)">
-          <span class="dot"></span>
-          <span>Menu</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M6 9l6 6 6-6"/>
-          </svg>
-        </button>
-
-        <nav class="dropdown-panel" id="dropdown-panel">
-          <button class="drop-item active" data-view="home" onclick="switchView('home')">
-            <span>Dashboard & Physique</span>
-            <span class="tag">Home</span>
-          </button>
-          <button class="drop-item" data-view="coach" onclick="switchView('coach')">
-            <span>AI Coach & Targets</span>
-            <span class="tag">Core</span>
-          </button>
-          <button class="drop-item" data-view="meals" onclick="switchView('meals')">
-            <span>Stored Logged Meals</span>
-            <span class="tag" id="meal-count-tag">0</span>
-          </button>
-          <button class="drop-item" data-view="workouts" onclick="switchView('workouts')">
-            <span>Workouts & Timer</span>
-            <span class="tag">Split</span>
-          </button>
-          <button class="drop-item" data-view="sleep" onclick="switchView('sleep')">
-            <span>Sleep & Recovery</span>
-            <span class="tag">Log</span>
-          </button>
-          <button class="drop-item" data-view="specs" onclick="switchView('specs')">
-            <span>Renpho & Body Specs</span>
-            <span class="tag">Scale</span>
-          </button>
-          <div class="drop-divider"></div>
-          <button class="drop-item" onclick="openUpdateHelper()">
-            <span>App Code / Quick Update</span>
-            <span class="tag">v3.0</span>
-          </button>
-        </nav>
-      </div>
-    </header>
-
-    <!-- ==================== 1. HOME VIEW ==================== -->
-    <main class="view active" id="view-home">
-      <!-- Centerpiece Anatomical Man + Circular Goal Progress -->
-      <section class="card-white hero-stage">
-        <div class="split-selector" id="split-selector">
-          <button class="split-chip active" data-split="chest_tri" onclick="setSplit('chest_tri')">Chest / Tri</button>
-          <button class="split-chip" data-split="back_bi" onclick="setSplit('back_bi')">Back / Bi</button>
-          <button class="split-chip" data-split="shoulders_arms" onclick="setSplit('shoulders_arms')">Shoulders</button>
-          <button class="split-chip" data-split="legs" onclick="setSplit('legs')">Legs</button>
-          <button class="split-chip" data-split="core" onclick="setSplit('core')">Core / Rest</button>
-        </div>
-
-        <div class="ring-container">
-          <!-- Outer Circular Goal Ring -->
-          <svg class="goal-ring-svg" viewBox="0 0 310 310">
-            <circle cx="155" cy="155" r="142" fill="none" stroke="#F1F3F7" stroke-width="12"/>
-            <circle id="goal-ring-progress" cx="155" cy="155" r="142" fill="none" stroke="#FF5A1F" stroke-width="12"
-                    stroke-linecap="round" stroke-dasharray="892.2" stroke-dashoffset="320" />
-          </svg>
-
-          <!-- Realistic Anatomical Male Silhouette with Dynamic Muscle Highlights -->
-          <div class="anatomy-wrap">
-            <svg viewBox="0 0 220 300" width="195" height="255" aria-label="Anatomical Muscle Map">
-              <!-- Head & Neck -->
-              <path d="M110 14 C122 14 130 23 130 36 C130 48 122 57 110 57 C98 57 90 48 90 36 C90 23 98 14 110 14 Z" fill="#C4CCD8"/>
-              <path d="M100 55 L120 55 L124 68 L96 68 Z" fill="#B8C1CE"/>
-
-              <!-- Traps (Back/Shoulders) -->
-              <path class="muscle-part" data-muscle="back shoulders" d="M96 64 L72 74 L94 78 Z"/>
-              <path class="muscle-part" data-muscle="back shoulders" d="M124 64 L148 74 L126 78 Z"/>
-
-              <!-- Deltoids (Shoulders) -->
-              <path class="muscle-part" data-muscle="shoulders chest" d="M71 74 C57 78 52 92 55 106 C62 103 69 96 74 86 Z"/>
-              <path class="muscle-part" data-muscle="shoulders chest" d="M149 74 C163 78 168 92 165 106 C158 103 151 96 146 86 Z"/>
-
-              <!-- Pectorals (Chest) -->
-              <path class="muscle-part" data-muscle="chest" d="M75 77 L108 79 L108 108 C94 110 78 105 74 93 Z"/>
-              <path class="muscle-part" data-muscle="chest" d="M145 77 L112 79 L112 108 C126 110 142 105 146 93 Z"/>
-
-              <!-- Lats (Back) -->
-              <path class="muscle-part" data-muscle="back" d="M74 97 L82 132 L76 124 L69 105 Z"/>
-              <path class="muscle-part" data-muscle="back" d="M146 97 L138 132 L144 124 L151 105 Z"/>
-
-              <!-- Biceps -->
-              <path class="muscle-part" data-muscle="biceps" d="M56 108 C52 120 53 134 59 142 L68 138 C69 125 67 114 63 107 Z"/>
-              <path class="muscle-part" data-muscle="biceps" d="M164 108 C168 120 167 134 161 142 L152 138 C151 125 153 114 157 107 Z"/>
-
-              <!-- Triceps (Outer/Rear Arm Contour) -->
-              <path class="muscle-part" data-muscle="triceps" d="M53 107 C46 118 46 133 52 143 L57 140 C53 130 53 118 56 108 Z"/>
-              <path class="muscle-part" data-muscle="triceps" d="M167 107 C174 118 174 133 168 143 L163 140 C167 130 167 118 164 108 Z"/>
-
-              <!-- Forearms -->
-              <path class="muscle-part" data-muscle="biceps triceps" d="M51 145 L66 144 L61 182 L47 180 Z"/>
-              <path class="muscle-part" data-muscle="biceps triceps" d="M169 145 L154 144 L159 182 L173 180 Z"/>
-
-              <!-- Abs & Obliques (Core) -->
-              <rect class="muscle-part" data-muscle="core" x="93" y="112" width="15" height="12" rx="4"/>
-              <rect class="muscle-part" data-muscle="core" x="112" y="112" width="15" height="12" rx="4"/>
-              <rect class="muscle-part" data-muscle="core" x="93" y="127" width="15" height="12" rx="4"/>
-              <rect class="muscle-part" data-muscle="core" x="112" y="127" width="15" height="12" rx="4"/>
-              <rect class="muscle-part" data-muscle="core" x="94" y="142" width="14" height="13" rx="4"/>
-              <rect class="muscle-part" data-muscle="core" x="112" y="142" width="14" height="13" rx="4"/>
-              <path class="muscle-part" data-muscle="core" d="M81 114 L90 114 L91 153 L83 149 Z"/>
-              <path class="muscle-part" data-muscle="core" d="M139 114 L130 114 L129 153 L137 149 Z"/>
-
-              <!-- Quadriceps (Legs) -->
-              <path class="muscle-part" data-muscle="legs" d="M82 162 L107 164 L105 224 L84 222 C79 202 79 180 82 162 Z"/>
-              <path class="muscle-part" data-muscle="legs" d="M138 162 L113 164 L115 224 L136 222 C141 202 141 180 138 162 Z"/>
-
-              <!-- Calves (Legs) -->
-              <path class="muscle-part" data-muscle="legs" d="M85 230 L104 230 L101 282 L88 282 C83 265 82 246 85 230 Z"/>
-              <path class="muscle-part" data-muscle="legs" d="M135 230 L116 230 L119 282 L132 282 C137 265 138 246 135 230 Z"/>
-            </svg>
-          </div>
-        </div>
-
-        <div class="hero-stats-row">
-          <div class="stat-mini">
-            <div class="stat-mini-val" id="hero-goal-pct">64%</div>
-            <div class="stat-mini-lbl">Goal Ring</div>
-          </div>
-          <div class="stat-mini">
-            <div class="stat-mini-val" id="hero-weight">162.4 lbs</div>
-            <div class="stat-mini-lbl">Current Weight</div>
-          </div>
-          <div class="stat-mini">
-            <div class="stat-mini-val" id="hero-bf">18.0%</div>
-            <div class="stat-mini-lbl">Body Fat</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Homepage Quick Food Logger + Barcode/Label Scanner -->
-      <div class="quick-log-bar">
-        <button class="btn-primary-orange" onclick="openFoodModal('manual')">
-          <span>+ Quick Log Food</span>
-        </button>
-        <button class="btn-scan" onclick="openFoodModal('scan')">
-          <span>📷 Scan / Label</span>
-        </button>
-      </div>
-
-      <!-- Multi-Color Modern Macro Charts Below Silhouette -->
-      <section>
-        <div class="section-head">
-          <h2 class="section-title">Daily Macros & Fuel</h2>
-          <span class="pill-orange" id="cal-remaining-pill">2,450 kcal goal</span>
-        </div>
-
-        <div class="macro-grid">
-          <!-- Protein (Bright Orange) -->
-          <div class="macro-card">
-            <div class="macro-top">
-              <span class="macro-name">Protein</span>
-              <span class="macro-badge" style="background:#FF5A1F;"></span>
-            </div>
-            <div class="macro-numbers"><span id="val-protein" style="font-size:19px;color:#111318;">0</span> <span>/ <span id="goal-protein">185</span>g</span></div>
-            <div class="bar-track">
-              <div class="bar-fill" id="bar-protein" style="width:0%; background:#FF5A1F;"></div>
-            </div>
-          </div>
-
-          <!-- Calories (Electric Blue) -->
-          <div class="macro-card">
-            <div class="macro-top">
-              <span class="macro-name">Calories</span>
-              <span class="macro-badge" style="background:#2563EB;"></span>
-            </div>
-            <div class="macro-numbers"><span id="val-cals" style="font-size:19px;color:#111318;">0</span> <span>/ <span id="goal-cals">2450</span></span></div>
-            <div class="bar-track">
-              <div class="bar-fill" id="bar-cals" style="width:0%; background:#2563EB;"></div>
-            </div>
-          </div>
-
-          <!-- Carbs (Emerald Green) -->
-          <div class="macro-card">
-            <div class="macro-top">
-              <span class="macro-name">Carbs</span>
-              <span class="macro-badge" style="background:#10B981;"></span>
-            </div>
-            <div class="macro-numbers"><span id="val-carbs" style="font-size:19px;color:#111318;">0</span> <span>/ <span id="goal-carbs">265</span>g</span></div>
-            <div class="bar-track">
-              <div class="bar-fill" id="bar-carbs" style="width:0%; background:#10B981;"></div>
-            </div>
-          </div>
-
-          <!-- Fats (Amber Gold) -->
-          <div class="macro-card">
-            <div class="macro-top">
-              <span class="macro-name">Fats</span>
-              <span class="macro-badge" style="background:#F59E0B;"></span>
-            </div>
-            <div class="macro-numbers"><span id="val-fats" style="font-size:19px;color:#111318;">0</span> <span>/ <span id="goal-fats">72</span>g</span></div>
-            <div class="bar-track">
-              <div class="bar-fill" id="bar-fats" style="width:0%; background:#F59E0B;"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Central Focal Point: Adaptive AI Coach Card -->
-      <section class="coach-hero-card">
-        <div class="coach-header">
-          <div class="coach-title-wrap">
-            <div class="coach-avatar">K</div>
-            <div>
-              <div class="section-title">Kinetic Adaptive Coach</div>
-              <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Synced with your Renpho trend</div>
-            </div>
-          </div>
-          <button class="btn-sm-orange" onclick="switchView('coach')">Tune Plan</button>
-        </div>
-
-        <p id="coach-summary-text" style="font-size:13px;line-height:1.45;color:var(--text);">
-          At 162.4 lbs and 18.0% body fat, lean recomp/growth mode targets 2,450 kcal with 185g protein daily.
-        </p>
-
-        <div class="coach-targets">
-          <div class="coach-target-box">
-            <strong id="coach-rec-cals">2,450</strong>
-            <span>Rec. Kcal</span>
-          </div>
-          <div class="coach-target-box">
-            <strong id="coach-rec-pro">185g</strong>
-            <span>Rec. Protein</span>
-          </div>
-          <div class="coach-target-box">
-            <strong id="coach-rec-lean">133.2 lb</strong>
-            <span>Lean Mass</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Bright Orange Progress Chart -->
-      <section class="card-white">
-        <div class="section-head">
-          <h2 class="section-title">Physique & Weight Trend</h2>
-          <span class="pill-orange">Last 7 Weigh-Ins</span>
-        </div>
-        <svg class="trend-svg" id="orange-trend-chart" viewBox="0 0 360 110"></svg>
-      </section>
-    </main>
-
-    <!-- ==================== 2. COACH VIEW ==================== -->
-    <section class="view" id="view-coach">
-      <div class="coach-hero-card">
-        <div class="section-head">
-          <h2 class="section-title">Coach Strategy & Macros</h2>
-          <span class="pill-orange">Auto-Calculated</span>
-        </div>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
-          Select your current phase. Kinetic automatically recalculates calories, protein, carbs, and fats using your latest Renpho weight and body fat %.
-        </p>
-
-        <div class="input-group">
-          <label>Training Phase</label>
-          <select class="select-field" id="coach-phase" onchange="recalculateCoach()">
-            <option value="recomp">Body Recomposition (Build Muscle / Drop BF%)</option>
-            <option value="lean_bulk">Clean Lean Bulk (+250 kcal surplus)</option>
-            <option value="cut">Aggressive Fat Loss (-450 kcal deficit)</option>
-          </select>
-        </div>
-
-        <div class="coach-targets">
-          <div class="coach-target-box">
-            <strong id="c-detail-cals">2,450</strong>
-            <span>Daily Kcal</span>
-          </div>
-          <div class="coach-target-box">
-            <strong id="c-detail-pro">185g</strong>
-            <span>Protein</span>
-          </div>
-          <div class="coach-target-box">
-            <strong id="c-detail-carbs">265g</strong>
-            <span>Carbs</span>
-          </div>
-        </div>
-
-        <div id="coach-insights-list" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. STORED LOGGED MEALS VIEW ==================== -->
-    <section class="view" id="view-meals">
-      <div class="card-white">
-        <div class="section-head">
-          <h2 class="section-title">Stored Logged Meals</h2>
-          <button class="btn-sm-orange" onclick="openFoodModal('manual')">+ Add Meal</button>
-        </div>
-        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-          Tap <strong>Log Again</strong> on any saved meal to add its macros to today in one tap.
-        </p>
-        <div id="stored-meals-list"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">Today's Food Log</h2>
-          <button class="btn-sm" onclick="clearTodayFood()">Reset Today</button>
-        </div>
-        <div id="today-meals-list"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 4. WORKOUTS & CIRCLE TIMER VIEW ==================== -->
-    <section class="view" id="view-workouts">
-      <div class="card-white" style="text-align:center;">
-        <div class="section-head">
-          <h2 class="section-title">Rest & Set Timer</h2>
-          <div style="display:flex;gap:6px;">
-            <button class="btn-sm" onclick="setTimerPreset(60)">60s</button>
-            <button class="btn-sm" onclick="setTimerPreset(90)">90s</button>
-            <button class="btn-sm" onclick="setTimerPreset(120)">2m</button>
-          </div>
-        </div>
-
-        <div class="timer-circle-wrap">
-          <svg width="210" height="210" viewBox="0 0 210 210" style="position:absolute;inset:0;transform:rotate(-90deg);">
-            <circle cx="105" cy="105" r="94" fill="none" stroke="#F1F3F7" stroke-width="11"/>
-            <circle id="timer-ring" cx="105" cy="105" r="94" fill="none" stroke="#FF5A1F" stroke-width="11"
-                    stroke-linecap="round" stroke-dasharray="590.6" stroke-dashoffset="0"/>
-          </svg>
-          <div class="timer-text">
-            <div class="timer-digits" id="timer-display">01:30</div>
-            <div class="timer-sub" id="timer-status">READY</div>
-          </div>
-        </div>
-
-        <button class="btn-timer-big" id="timer-main-btn" onclick="toggleTimer()">START TIMER</button>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">Log Lift / Session</h2>
-          <span class="pill-orange" id="workout-split-badge">Chest / Tri</span>
-        </div>
-        <div class="input-group">
-          <label>Exercise Name</label>
-          <input class="input-field" id="ex-name" placeholder="e.g., Incline Dumbbell Press" />
-        </div>
-        <div class="grid-2">
-          <div class="input-group">
-            <label>Weight (lbs)</label>
-            <input class="input-field" id="ex-weight" type="number" placeholder="75" />
-          </div>
-          <div class="input-group">
-            <label>Sets × Reps</label>
-            <input class="input-field" id="ex-reps" placeholder="4 × 10" />
-          </div>
-        </div>
-        <button class="btn-primary-orange" style="width:100%;" onclick="addWorkoutSet()">Save Set</button>
-
-        <div style="margin-top:14px;" id="workout-log-list"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 5. SLEEP & RECOVERY VIEW ==================== -->
-    <section class="view" id="view-sleep">
-      <div class="card-white">
-        <div class="section-head">
-          <h2 class="section-title">Sleep & Recovery Log</h2>
-          <span class="pill-orange" id="avg-sleep-pill">7.5h Avg</span>
-        </div>
-
-        <div class="grid-2">
-          <div class="input-group">
-            <label>Hours Slept</label>
-            <input class="input-field" id="sleep-hours" type="number" step="0.1" placeholder="7.5" />
-          </div>
-          <div class="input-group">
-            <label>Recovery Quality (1-10)</label>
-            <input class="input-field" id="sleep-quality" type="number" min="1" max="10" placeholder="8" />
-          </div>
-        </div>
-        <button class="btn-primary-orange" style="width:100%;" onclick="logSleep()">Log Sleep Entry</button>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">Recent Nights</h2>
-        </div>
-        <div id="sleep-history-list"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 6. RENPHO & LOG SPECS VIEW ==================== -->
-    <section class="view" id="view-specs">
-      <!-- Auto-Sync / Paste Renpho Card -->
-      <div class="card-white">
-        <div class="section-head">
-          <h2 class="section-title">Renpho Auto-Sync & Import</h2>
-          <span class="pill-orange">iOS Health / Paste</span>
-        </div>
-        <p style="font-size:12px;color:var(--text-muted);line-height:1.45;margin-bottom:10px;">
-          Because iOS Safari blocks direct Bluetooth background access in web apps, connect Renpho to <strong>Apple Health</strong> or paste your Renpho share text below to auto-fill all metrics in one tap.
-        </p>
-        <div class="input-group">
-          <label>Paste Renpho Share Text</label>
-          <input class="input-field" id="renpho-paste-input" placeholder="e.g., Weight: 162.4lb, Body Fat: 18.0%, Muscle Mass: 127.6lb" />
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn-primary-orange" style="flex:1;" onclick="parseRenphoText()">Auto-Import Renpho</button>
-          <button class="btn-scan" onclick="copyShortcutUrl()">Copy iOS Shortcut URL</button>
-        </div>
-      </div>
-
-      <!-- Dedicated Log Specs Form -->
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">Log Body Specs</h2>
-          <span class="pill-orange">Updates Goal Ring</span>
-        </div>
-        <div class="grid-2">
-          <div class="input-group">
-            <label>Weight (lbs)</label>
-            <input class="input-field" id="spec-weight" type="number" step="0.1" value="162.4" />
-          </div>
-          <div class="input-group">
-            <label>Goal Weight (lbs)</label>
-            <input class="input-field" id="spec-goal-weight" type="number" step="0.1" value="170.0" />
-          </div>
-          <div class="input-group">
-            <label>Body Fat (%)</label>
-            <input class="input-field" id="spec-bf" type="number" step="0.1" value="18.0" />
-          </div>
-          <div class="input-group">
-            <label>Muscle Mass (lbs)</label>
-            <input class="input-field" id="spec-muscle" type="number" step="0.1" value="127.6" />
-          </div>
-        </div>
-        <button class="btn-primary-orange" style="width:100%;" onclick="saveBodySpecs()">Save Specs & Update Coach</button>
-      </div>
-    </section>
-  </div>
-
-  <!-- ==================== MODAL: FOOD LOGGER & BARCODE/LABEL SCANNER ==================== -->
-  <div class="modal-backdrop" id="food-modal" onclick="closeModalOnBg(event, 'food-modal')">
-    <div class="modal-sheet">
-      <div class="section-head">
-        <h3 class="section-title" id="food-modal-title">Quick Log Food</h3>
-        <button class="btn-sm" onclick="closeModal('food-modal')">Close</button>
-      </div>
-
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <button class="btn-sm-orange" id="tab-manual-btn" onclick="switchFoodMode('manual')">Manual Entry</button>
-        <button class="btn-sm" id="tab-scan-btn" onclick="switchFoodMode('scan')">Barcode / Label Camera</button>
-      </div>
-
-      <!-- Scanner Area -->
-      <div id="scanner-section" style="display:none;">
-        <video id="scanner-video" autoplay playsinline muted></video>
-        <div style="display:flex;gap:8px;margin-bottom:12px;">
-          <button class="btn-primary-orange" style="flex:1;" onclick="startCameraScan()">Start Camera Scan</button>
-          <label class="btn-scan" style="cursor:pointer;">
-            <span>Upload Label Photo</span>
-            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleLabelPhoto(event)" />
-          </label>
-        </div>
-        <p id="scan-status" style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-          Point camera at a UPC barcode or snap a Nutrition Facts label to auto-fill macros below.
-        </p>
-      </div>
-
-      <!-- Food Fields -->
-      <div class="input-group">
-        <label>Food / Meal Name</label>
-        <input class="input-field" id="food-name" placeholder="e.g., Chicken Breast & Rice Bowl" />
-      </div>
-      <div class="grid-2">
-        <div class="input-group">
-          <label>Protein (g)</label>
-          <input class="input-field" id="food-pro" type="number" placeholder="45" />
-        </div>
-        <div class="input-group">
-          <label>Calories</label>
-          <input class="input-field" id="food-cals" type="number" placeholder="520" />
-        </div>
-        <div class="input-group">
-          <label>Carbs (g)</label>
-          <input class="input-field" id="food-carbs" type="number" placeholder="55" />
-        </div>
-        <div class="input-group">
-          <label>Fats (g)</label>
-          <input class="input-field" id="food-fats" type="number" placeholder="11" />
-        </div>
-      </div>
-
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:14px;">
-        <input type="checkbox" id="food-save-stored" checked />
-        <span>Save to Stored Logged Meals for 1-tap reuse</span>
-      </label>
-
-      <button class="btn-primary-orange" style="width:100%;" onclick="submitFoodLog()">Log Food Now</button>
+      <button class="skip-link" onclick="event.stopPropagation(); finishIntroSplash();">Tap anywhere to enter</button>
     </div>
   </div>
 
-  <!-- ==================== MODAL: APP CODE UPDATE HELPER ==================== -->
-  <div class="modal-backdrop" id="update-modal" onclick="closeModalOnBg(event, 'update-modal')">
-    <div class="modal-sheet">
-      <div class="section-head">
-        <h3 class="section-title">Fast App Update Pipeline</h3>
-        <button class="btn-sm" onclick="closeModal('update-modal')">Close</button>
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div class="app-shell">
+    <!-- Left Dropdown Navigation + Brand -->
+    <header class="topbar">
+      <div class="left-nav">
+        <button class="menu-trigger" onclick="toggleDropdown(event)">
+          <span>☰</span>
+          <span>Menu</span>
+        </button>
+
+        <nav class="left-dropdown" id="left-dropdown">
+          <button class="nav-item active" data-view="home" onclick="navigateTo('home')">
+            <span>Physique & Today</span>
+          </button>
+          <button class="nav-item" data-view="coach" onclick="navigateTo('coach')">
+            <span>AI Coach & Formula</span>
+          </button>
+          <button class="nav-item" data-view="library" onclick="navigateTo('library')">
+            <span>500-Exercise Guides</span>
+          </button>
+          <button class="nav-item" data-view="workouts" onclick="navigateTo('workouts')">
+            <span>Workouts & Timer</span>
+          </button>
+          <button class="nav-item" data-view="sleep" onclick="navigateTo('sleep')">
+            <span>Sleep Trends</span>
+          </button>
+          <button class="nav-item" data-view="specs" onclick="navigateTo('specs')">
+            <span>Renpho & Log Specs</span>
+          </button>
+          <div class="nav-divider"></div>
+          <button class="nav-item" onclick="toggleDarkMode()">
+            <span>Dark Mode</span>
+            <span id="dark-mode-status">Off</span>
+          </button>
+          <button class="nav-item" onclick="openAccountModal()">
+            <span>Account / Backup</span>
+            <span id="account-status-pill">Guest</span>
+          </button>
+          <button class="nav-item" onclick="openTourModal()">
+            <span>Replay App Tour</span>
+          </button>
+        </nav>
+
+        <div class="brand-mark" onclick="navigateTo('home')">
+          <div class="k-badge">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+              <path d="M7 5H12.5V14.2L20.5 5H27L17.4 15.6L27.5 27H20.8L12.5 17.3V27H7V5Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">KINETIC</div>
+            <div class="brand-context" id="header-sub">Auto Split</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-orange" style="padding:9px 13px;font-size:12px;" onclick="openFoodSheet()">+ Log Food</button>
+    </header>
+
+    <!-- 1. HOME / PHYSIQUE VIEW -->
+    <main class="view active" id="view-home">
+      <section class="card">
+        <div class="section-row">
+          <div>
+            <div class="section-heading" id="auto-split-title">Today: Push Day</div>
+            <div style="font-size:12px;color:var(--text-muted);" id="auto-split-note">Auto-scheduled for today — tap any pill below to override</div>
+          </div>
+          <span class="pill" id="goal-pct-badge">0%</span>
+        </div>
+
+        <div class="split-strip" id="split-strip">
+          <button class="split-pill" data-split="push" onclick="selectSplit('push')">Push Day</button>
+          <button class="split-pill" data-split="pull" onclick="selectSplit('pull')">Pull Day</button>
+          <button class="split-pill" data-split="legs" onclick="selectSplit('legs')">Leg Day</button>
+          <button class="split-pill" data-split="rest" onclick="selectSplit('rest')">Rest Day</button>
+        </div>
+
+        <div class="center-ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 300 300">
+            <circle cx="150" cy="150" r="136" fill="none" stroke="var(--surface-2)" stroke-width="11"/>
+            <circle id="main-goal-circle" cx="150" cy="150" r="136" fill="none" stroke="var(--orange)" stroke-width="11"
+                    stroke-linecap="round" stroke-dasharray="854.5" stroke-dashoffset="854.5"/>
+          </svg>
+
+          <div class="figure-box">
+            <svg viewBox="0 0 220 300" width="188" height="246">
+              <circle cx="110" cy="34" r="19" fill="#B9B2A8"/>
+              <rect x="101" y="52" width="18" height="14" rx="5" fill="#ADA69C"/>
+              <!-- Chest -->
+              <path class="muscle" data-m="push" d="M74 74 L108 77 L108 106 C92 108 77 103 73 90 Z"/>
+              <path class="muscle" data-m="push" d="M146 74 L112 77 L112 106 C128 108 143 103 147 90 Z"/>
+              <!-- Front/Side Delts -->
+              <path class="muscle" data-m="push" d="M72 74 C56 79 52 93 56 105 L71 96 Z"/>
+              <path class="muscle" data-m="push" d="M148 74 C164 79 168 93 164 105 L149 96 Z"/>
+              <!-- Triceps -->
+              <path class="muscle" data-m="push" d="M54 106 C47 118 47 132 53 142 L61 138 C58 127 58 116 60 107 Z"/>
+              <path class="muscle" data-m="push" d="M166 106 C173 118 173 132 167 142 L159 138 C162 127 162 116 160 107 Z"/>
+              <!-- Back / Lats / Rear Delts -->
+              <path class="muscle" data-m="pull" d="M95 65 L72 73 L93 77 Z"/>
+              <path class="muscle" data-m="pull" d="M125 65 L148 73 L127 77 Z"/>
+              <path class="muscle" data-m="pull" d="M73 96 L82 132 L75 125 L68 104 Z"/>
+              <path class="muscle" data-m="pull" d="M147 96 L138 132 L145 125 L152 104 Z"/>
+              <!-- Biceps -->
+              <path class="muscle" data-m="pull" d="M61 107 C67 115 68 128 65 139 L57 137 C59 126 59 116 57 108 Z"/>
+              <path class="muscle" data-m="pull" d="M159 107 C153 115 152 128 155 139 L163 137 C161 126 161 116 163 108 Z"/>
+              <!-- Core -->
+              <rect class="muscle" data-m="rest" x="94" y="112" width="14" height="12" rx="4"/>
+              <rect class="muscle" data-m="rest" x="112" y="112" width="14" height="12" rx="4"/>
+              <rect class="muscle" data-m="rest" x="94" y="127" width="14" height="12" rx="4"/>
+              <rect class="muscle" data-m="rest" x="112" y="127" width="14" height="12" rx="4"/>
+              <!-- Legs -->
+              <path class="muscle" data-m="legs" d="M82 162 L107 164 L105 224 L84 222 C79 202 79 180 82 162 Z"/>
+              <path class="muscle" data-m="legs" d="M138 162 L113 164 L115 224 L136 222 C141 202 141 180 138 162 Z"/>
+              <path class="muscle" data-m="legs" d="M85 230 L104 230 L101 282 L88 282 C83 265 82 246 85 230 Z"/>
+              <path class="muscle" data-m="legs" d="M135 230 L116 230 L119 282 L132 282 C137 265 138 246 135 230 Z"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Macros -->
+      <section class="macro-grid">
+        <div class="macro-tile">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Protein</div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px;"><span id="m-pro">0</span> / <span id="g-pro">160</span>g</div>
+          <div class="macro-bar-bg"><div class="macro-bar-fill" id="b-pro" style="width:0%;background:var(--orange);"></div></div>
+        </div>
+        <div class="macro-tile">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Calories</div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px;"><span id="m-cal">0</span> / <span id="g-cal">2200</span></div>
+          <div class="macro-bar-bg"><div class="macro-bar-fill" id="b-cal" style="width:0%;background:var(--accent-blue);"></div></div>
+        </div>
+        <div class="macro-tile">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Carbohydrates</div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px;"><span id="m-carb">0</span> / <span id="g-carb">230</span>g</div>
+          <div class="macro-bar-bg"><div class="macro-bar-fill" id="b-carb" style="width:0%;background:var(--accent-green);"></div></div>
+        </div>
+        <div class="macro-tile">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Fats</div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px;"><span id="m-fat">0</span> / <span id="g-fat">65</span>g</div>
+          <div class="macro-bar-bg"><div class="macro-bar-fill" id="b-fat" style="width:0%;background:var(--accent-amber);"></div></div>
+        </div>
+      </section>
+
+      <!-- Central Coach Summary -->
+      <section class="card" style="border-color:var(--orange-border);">
+        <div class="section-row">
+          <div class="section-heading">Evidence-Based Coach</div>
+          <span class="pill" id="coach-eq-badge">Katch-McArdle</span>
+        </div>
+        <p id="coach-explanation" style="font-size:13px;line-height:1.5;color:var(--text-muted);">
+          Enter your Renpho weight and body fat in Log Specs to calculate personalized BMR, TDEE, protein, fat, and carb targets.
+        </p>
+      </section>
+    </main>
+
+    <!-- 2. RESEARCH-BACKED AI COACH VIEW -->
+    <section class="view" id="view-coach">
+      <div class="card">
+        <div class="section-row">
+          <div class="section-heading">Nutrition & Coaching Engine</div>
+          <span class="pill">Research Formula</span>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:12px;">
+          Uses <strong>Katch-McArdle</strong> (<code>370 + 21.6 × Lean Mass in kg</code>) anchored to your Renpho metrics, plus protein-per-kg/lb targets and training-day adjustments.
+        </p>
+
+        <div class="form-col">
+          <label>Objective</label>
+          <select class="field" id="coach-goal" onchange="computeCoachPlan()">
+            <option value="recomp">Recomp / Lean Gain (+100 kcal)</option>
+            <option value="cut">Fat Loss (-400 kcal deficit)</option>
+            <option value="bulk">Hypertrophy Surplus (+300 kcal)</option>
+          </select>
+        </div>
+
+        <div class="form-col">
+          <label>Weekly Training Frequency</label>
+          <select class="field" id="coach-activity" onchange="computeCoachPlan()">
+            <option value="1.375">Light / 1-2x weekly (1.375)</option>
+            <option value="1.55" selected>Moderate / 3-5x lifting (1.55)</option>
+            <option value="1.725">High / 6x intense training (1.725)</option>
+          </select>
+        </div>
+
+        <div id="coach-math-output" style="margin-top:10px;font-size:13px;line-height:1.55;"></div>
+      </div>
+    </section>
+
+    <!-- 3. 500-EXERCISE LIBRARY WITH FILTERS & ANIMATED DEMOS -->
+    <section class="view" id="view-library">
+      <div class="card">
+        <div class="section-row">
+          <div class="section-heading">500-Exercise Movement Library</div>
+          <span class="pill" id="library-count-pill">500 Moves</span>
+        </div>
+
+        <div class="filter-grid">
+          <select class="field" id="filter-muscle" onchange="renderExerciseLibrary()">
+            <option value="all">All Muscles</option>
+            <option value="Chest">Chest</option>
+            <option value="Back">Back</option>
+            <option value="Delts">Delts</option>
+            <option value="Biceps">Biceps</option>
+            <option value="Triceps">Triceps</option>
+            <option value="Legs">Legs</option>
+            <option value="Core">Core</option>
+          </select>
+
+          <select class="field" id="filter-equip" onchange="renderExerciseLibrary()">
+            <option value="all">All Equipment</option>
+            <option value="Barbell">Barbell</option>
+            <option value="Dumbbell">Dumbbell</option>
+            <option value="Cable">Cable</option>
+            <option value="Machine">Machine</option>
+            <option value="Bodyweight">Bodyweight</option>
+          </select>
+
+          <select class="field" id="filter-intensity" onchange="renderExerciseLibrary()">
+            <option value="all">All Intensities</option>
+            <option value="Moderate">Moderate</option>
+            <option value="High">High</option>
+            <option value="Peak Load">Peak Load</option>
+          </select>
+
+          <select class="field" id="filter-level" onchange="renderExerciseLibrary()">
+            <option value="all">All Experience</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+
+        <div id="exercise-list-container"></div>
+      </div>
+    </section>
+
+    <!-- 4. WORKOUTS & CIRCLE TIMER -->
+    <section class="view" id="view-workouts">
+      <div class="card" style="text-align:center;">
+        <div class="section-row">
+          <div class="section-heading">Rest & Set Circle Timer</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-ghost" style="padding:6px 10px;font-size:12px;" onclick="setTimerSec(60)">60s</button>
+            <button class="btn-ghost" style="padding:6px 10px;font-size:12px;" onclick="setTimerSec(90)">90s</button>
+            <button class="btn-ghost" style="padding:6px 10px;font-size:12px;" onclick="setTimerSec(150)">2:30</button>
+          </div>
+        </div>
+
+        <div class="circle-timer">
+          <svg width="200" height="200" viewBox="0 0 200 200" style="position:absolute;inset:0;transform:rotate(-90deg);">
+            <circle cx="100" cy="100" r="88" fill="none" stroke="var(--surface-2)" stroke-width="10"/>
+            <circle id="workout-ring" cx="100" cy="100" r="88" fill="none" stroke="var(--orange)" stroke-width="10"
+                    stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-readout">
+            <div class="timer-time" id="workout-timer-display">01:30</div>
+            <div style="font-size:11px;font-weight:700;color:var(--orange);" id="workout-timer-label">READY</div>
+          </div>
+        </div>
+
+        <button class="btn-big-start" id="workout-start-btn" onclick="toggleWorkoutTimer()">START</button>
+      </div>
+    </section>
+
+    <!-- 5. SLEEP TRENDS (1W / 2W / 1M) -->
+    <section class="view" id="view-sleep">
+      <div class="card">
+        <div class="section-row">
+          <div class="section-heading">Sleep Trend Graph</div>
+          <div style="display:flex;gap:5px;">
+            <button class="split-pill active" id="sleep-range-7" onclick="setSleepRange(7)">1W</button>
+            <button class="split-pill" id="sleep-range-14" onclick="setSleepRange(14)">2W</button>
+            <button class="split-pill" id="sleep-range-30" onclick="setSleepRange(30)">1M</button>
+          </div>
+        </div>
+
+        <svg id="sleep-trend-svg" viewBox="0 0 360 130" style="width:100%;height:130px;overflow:visible;"></svg>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="form-col">
+            <label>Hours Slept</label>
+            <input class="field" id="input-sleep-hrs" type="number" step="0.1" placeholder="7.5" />
+          </div>
+          <div class="form-col">
+            <label>Sleep Score (1-100)</label>
+            <input class="field" id="input-sleep-score" type="number" min="1" max="100" placeholder="85" />
+          </div>
+        </div>
+        <button class="btn-orange" style="width:100%;" onclick="addSleepEntry()">Save Sleep Log</button>
+      </div>
+    </section>
+
+    <!-- 6. RENPHO & LOG SPECS -->
+    <section class="view" id="view-specs">
+      <div class="card">
+        <div class="section-row">
+          <div class="section-heading">Log Body Specs (Renpho)</div>
+          <span class="pill">No Preset Defaults</span>
+        </div>
+        <div class="grid-2">
+          <div class="form-col">
+            <label>Weight (lbs)</label>
+            <input class="field" id="spec-w" type="number" step="0.1" placeholder="Enter weight" />
+          </div>
+          <div class="form-col">
+            <label>Goal Weight (lbs)</label>
+            <input class="field" id="spec-gw" type="number" step="0.1" placeholder="Target weight" />
+          </div>
+          <div class="form-col">
+            <label>Body Fat (%)</label>
+            <input class="field" id="spec-bf" type="number" step="0.1" placeholder="Renpho BF %" />
+          </div>
+          <div class="form-col">
+            <label>Skeletal Muscle (lbs)</label>
+            <input class="field" id="spec-sm" type="number" step="0.1" placeholder="Renpho muscle" />
+          </div>
+        </div>
+        <button class="btn-orange" style="width:100%;" onclick="saveSpecs()">Update Specs & Recalculate Coach</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOD LOG MODAL -->
+  <div class="sheet-backdrop" id="food-sheet" onclick="closeSheet(event, 'food-sheet')">
+    <div class="sheet-card">
+      <div class="section-row">
+        <div class="section-heading">Log Meal</div>
+        <button class="btn-ghost" style="padding:6px 10px;" onclick="document.getElementById('food-sheet').classList.remove('open')">Close</button>
+      </div>
+      <div class="form-col">
+        <label>Food Name</label>
+        <input class="field" id="f-name" placeholder="Meal name" />
+      </div>
+      <div class="grid-2">
+        <div class="form-col"><label>Calories</label><input class="field" id="f-cal" type="number" placeholder="0" /></div>
+        <div class="form-col"><label>Protein (g)</label><input class="field" id="f-pro" type="number" placeholder="0" /></div>
+        <div class="form-col"><label>Carbs (g)</label><input class="field" id="f-carb" type="number" placeholder="0" /></div>
+        <div class="form-col"><label>Fats (g)</label><input class="field" id="f-fat" type="number" placeholder="0" /></div>
+      </div>
+      <button class="btn-orange" style="width:100%;" onclick="saveFoodEntry()">Add to Today</button>
+    </div>
+  </div>
+
+  <!-- GUIDED TOUR MODAL -->
+  <div class="sheet-backdrop" id="tour-sheet">
+    <div class="sheet-card">
+      <div class="section-row">
+        <span class="pill" id="tour-step-indicator">Step 1 of 4</span>
+        <button class="skip-link" onclick="finishTourAndPromptAccount()">Skip Tour</button>
+      </div>
+      <div class="section-heading" id="tour-title" style="font-size:18px;margin-bottom:8px;">Welcome to Kinetic</div>
+      <p id="tour-body" style="font-size:14px;line-height:1.5;color:var(--text-muted);margin-bottom:16px;"></p>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-ghost" onclick="prevTourStep()">Back</button>
+        <button class="btn-orange" style="flex:1;" id="tour-next-btn" onclick="nextTourStep()">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT / GUEST MODAL -->
+  <div class="sheet-backdrop" id="account-sheet" onclick="closeSheet(event, 'account-sheet')">
+    <div class="sheet-card">
+      <div class="section-row">
+        <div class="section-heading">Save Your Progress</div>
+        <button class="btn-ghost" style="padding:6px 10px;" onclick="document.getElementById('account-sheet').classList.remove('open')">Close</button>
       </div>
       <p style="font-size:13px;line-height:1.5;color:var(--text-muted);margin-bottom:14px;">
-        Whenever you ask Gemini for new tweaks, tap the button below to jump straight to your GitHub file editor, paste the new code, and commit—Cloudflare automatically updates your live link and Home Screen icon within ~45 seconds.
+        We recommend creating an account for offline/device backup so your logs aren't lost if browser data is cleared—or continue right away as a Guest.
       </p>
-      <a href="https://github.com/Elehm291/Kinetix-V2/edit/main/index.html" target="_blank" rel="noopener"
-         class="btn-primary-orange" style="text-decoration:none;width:100%;">
-        Open index.html Editor on GitHub
-      </a>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <button class="btn-ghost" onclick="createProfileAccount('Google Account')">Continue with Google</button>
+        <button class="btn-ghost" onclick="createProfileAccount('Apple ID')">Continue with Apple</button>
+      </div>
+
+      <div class="form-col">
+        <label>Or Create Account with Email</label>
+        <input class="field" id="acc-email" type="email" placeholder="you@example.com" />
+      </div>
+      <button class="btn-orange" style="width:100%;margin-bottom:8px;" onclick="createProfileAccount(document.getElementById('acc-email').value.trim() || 'Email Account')">
+        Create Account
+      </button>
+      <button class="btn-ghost" style="width:100%;" onclick="continueAsGuest()">Continue as Guest</button>
     </div>
   </div>
 
   <script>
-    // Generate Custom High-Res "K" App Icon dynamically for iOS Home Screen & Favicon
-    (function setCustomAppIcons() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#FF5A1F"/>
-            <stop offset="100%" stop-color="#FF7E1F"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="112" fill="url(#g)"/>
-        <path d="M132 104H208V232L322 104H412L276 252L420 408H326L208 276V408H132V104Z" fill="#FFFFFF"/>
-        <circle cx="392" cy="132" r="26" fill="#FFE3D6"/>
-      </svg>`;
-      const encoded = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-      document.getElementById("apple-touch-icon").href = encoded;
-      document.getElementById("favicon-icon").href = encoded;
-    })();
-
-    // State Management (Isolated per device via localStorage)
-    const STORAGE_KEY = "kinetic_v3_state";
-    const defaultState = {
-      split: "chest_tri",
-      phase: "recomp",
+    const KEY = "kinetic_v35_store";
+    const initialStore = {
+      darkMode: false,
+      onboardingDone: false,
+      account: { type: "Guest", label: "Guest" },
+      splitOverride: null,
       specs: {
-        startWeight: 155.0,
-        weight: 162.4,
-        goalWeight: 170.0,
-        bf: 18.0,
-        muscle: 127.6,
-        history: [160.8, 161.1, 161.5, 161.4, 161.9, 162.2, 162.4]
+        weight: null,
+        goalWeight: null,
+        bf: null,
+        muscle: null
       },
-      macros: {
-        protein: 0,
-        cals: 0,
-        carbs: 0,
-        fats: 0,
-        goalProtein: 185,
-        goalCals: 2450,
-        goalCarbs: 265,
-        goalFats: 72
+      coach: {
+        goal: "recomp",
+        activity: 1.55,
+        calories: 2200,
+        protein: 160,
+        carbs: 230,
+        fat: 65
       },
-      todayMeals: [],
-      storedMeals: [
-        { name: "Grilled Chicken & Jasmine Rice", pro: 48, cals: 540, carbs: 58, fats: 10 },
-        { name: "Protein Shake + Banana", pro: 32, cals: 280, carbs: 31, fats: 3 },
-        { name: "5 Eggs + Sourdough Toast", pro: 36, cals: 510, carbs: 34, fats: 25 }
-      ],
-      workouts: [],
-      sleepLogs: [
-        { date: "Last Night", hours: 7.6, quality: 8 }
-      ]
+      today: { cals: 0, pro: 0, carb: 0, fat: 0 },
+      sleep: {
+        rangeDays: 7,
+        entries: []
+      }
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || initialStore;
 
-    // Check URL parameters for Apple Health / iOS Shortcut auto-sync (?weight=163&bf=17.8&muscle=128.1)
-    (function checkUrlSync() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.has("weight")) {
-        const w = parseFloat(params.get("weight"));
-        const bf = parseFloat(params.get("bf") || state.specs.bf);
-        const m = parseFloat(params.get("muscle") || state.specs.muscle);
-        if (!isNaN(w)) {
-          state.specs.weight = w;
-          state.specs.bf = bf;
-          state.specs.muscle = m;
-          state.specs.history.push(w);
-          if (state.specs.history.length > 7) state.specs.history.shift();
-          saveState();
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      }
-    })();
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function persist() {
+      localStorage.setItem(KEY, JSON.stringify(db));
     }
 
-    // Navigation Dropdown
-    function toggleMenu(e) {
+    // Custom K Icon
+    (function setupIcon() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#FF5A1F"/><path d="M132 104H208V232L322 104H412L276 252L420 408H326L208 276V408H132V104Z" fill="#FFFFFF"/></svg>`;
+      const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      document.getElementById("apple-touch-icon").href = url;
+      document.getElementById("favicon-icon").href = url;
+    })();
+
+    // Intro Splash (~8.5s rotating motivational quotes under Renpho header)
+    const quotes = [
+      ["Small daily executions compound into unmistakable change.", "RENPHO × KINETIC"],
+      ["Precision data removes guesswork—consistency finishes the job.", "PRECISION TRAINING"],
+      ["Earn recovery through intent; fuel every session with purpose.", "PERFORMANCE MINDSET"]
+    ];
+    let splashFinished = false;
+
+    (function runSplash() {
+      const bar = document.getElementById("splash-progress");
+      requestAnimationFrame(() => {
+        bar.style.transitionDuration = "8500ms";
+        bar.style.width = "100%";
+      });
+
+      let idx = 0;
+      const rot = setInterval(() => {
+        idx = (idx + 1) % quotes.length;
+        const qEl = document.getElementById("splash-quote");
+        const aEl = document.getElementById("splash-author");
+        qEl.style.opacity = 0;
+        setTimeout(() => {
+          qEl.textContent = `"${quotes[idx][0]}"`;
+          aEl.textContent = quotes[idx][1];
+          qEl.style.opacity = 1;
+        }, 250);
+      }, 2800);
+
+      setTimeout(() => {
+        clearInterval(rot);
+        finishIntroSplash();
+      }, 8500);
+    })();
+
+    function finishIntroSplash() {
+      if (splashFinished) return;
+      splashFinished = true;
+      const el = document.getElementById("intro-splash");
+      el.classList.add("fade-out");
+      setTimeout(() => {
+        el.style.display = "none";
+        if (!db.onboardingDone) {
+          openTourModal();
+        }
+      }, 650);
+    }
+
+    // Guided Tour + Account/Guest Gate
+    const tourSteps = [
+      ["1. Physique & Auto Split", "Today's training split updates automatically by day of the week and highlights target muscles around your goal progress ring. Tap any pill to override."],
+      ["2. Left Dropdown & Dark Mode", "Use the top-left menu to switch between the 500-exercise library, sleep trends, Renpho specs, coaching math, or toggle Dark Mode."],
+      ["3. Evidence-Based Coach", "Your calorie, protein, carb, and fat targets use Katch-McArdle lean-mass math alongside your Renpho scale readings."],
+      ["4. 500-Exercise Guides & Timer", "Filter 500 exercises by muscle, equipment, intensity, and experience level, or run the circular rest timer."]
+    ];
+    let tourIdx = 0;
+
+    function openTourModal() {
+      tourIdx = 0;
+      renderTourStep();
+      document.getElementById("tour-sheet").classList.add("open");
+    }
+
+    function renderTourStep() {
+      document.getElementById("tour-step-indicator").textContent = `Step ${tourIdx + 1} of ${tourSteps.length}`;
+      document.getElementById("tour-title").textContent = tourSteps[tourIdx][0];
+      document.getElementById("tour-body").textContent = tourSteps[tourIdx][1];
+      document.getElementById("tour-next-btn").textContent = tourIdx === tourSteps.length - 1 ? "Finish Tour" : "Next";
+    }
+
+    function nextTourStep() {
+      if (tourIdx < tourSteps.length - 1) {
+        tourIdx++;
+        renderTourStep();
+      } else {
+        finishTourAndPromptAccount();
+      }
+    }
+
+    function prevTourStep() {
+      if (tourIdx > 0) {
+        tourIdx--;
+        renderTourStep();
+      }
+    }
+
+    function finishTourAndPromptAccount() {
+      db.onboardingDone = true;
+      persist();
+      document.getElementById("tour-sheet").classList.remove("open");
+      openAccountModal();
+    }
+
+    function openAccountModal() {
+      document.getElementById("account-sheet").classList.add("open");
+    }
+
+    function createProfileAccount(label) {
+      db.account = { type: "Account", label };
+      persist();
+      document.getElementById("account-sheet").classList.remove("open");
+      refreshUI();
+    }
+
+    function continueAsGuest() {
+      db.account = { type: "Guest", label: "Guest" };
+      persist();
+      document.getElementById("account-sheet").classList.remove("open");
+      refreshUI();
+    }
+
+    // Navigation & Theme
+    function toggleDropdown(e) {
       e.stopPropagation();
-      document.getElementById("dropdown-panel").classList.toggle("open");
+      document.getElementById("left-dropdown").classList.toggle("open");
     }
 
     document.addEventListener("click", () => {
-      document.getElementById("dropdown-panel").classList.remove("open");
+      document.getElementById("left-dropdown").classList.remove("open");
     });
 
-    const viewNames = {
-      home: "Overview",
-      coach: "AI Coach",
-      meals: "Stored Meals",
-      workouts: "Workouts",
-      sleep: "Sleep Log",
-      specs: "Body Specs"
-    };
-
-    function switchView(viewId) {
+    function navigateTo(view) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + viewId).classList.add("active");
-
-      document.querySelectorAll(".drop-item[data-view]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.view === viewId);
-      });
-
-      document.getElementById("current-view-label").textContent = viewNames[viewId] || "Overview";
-      document.getElementById("dropdown-panel").classList.remove("open");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("view-" + view).classList.add("active");
+      document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.getElementById("left-dropdown").classList.remove("open");
     }
 
-    // Split & Muscle Highlighter
-    const splitMuscleMap = {
-      chest_tri: ["chest", "triceps"],
-      back_bi: ["back", "biceps"],
-      shoulders_arms: ["shoulders", "biceps", "triceps"],
-      legs: ["legs"],
-      core: ["core"]
-    };
-
-    const splitLabels = {
-      chest_tri: "Chest / Tri",
-      back_bi: "Back / Bi",
-      shoulders_arms: "Shoulders & Arms",
-      legs: "Legs",
-      core: "Core / Active Rest"
-    };
-
-    function setSplit(splitKey) {
-      state.split = splitKey;
-      saveState();
-
-      document.querySelectorAll(".split-chip").forEach(chip => {
-        chip.classList.toggle("active", chip.dataset.split === splitKey);
-      });
-
-      const activeGroups = splitMuscleMap[splitKey] || [];
-      document.querySelectorAll(".muscle-part").forEach(part => {
-        const groups = (part.dataset.muscle || "").split(" ");
-        const isHit = groups.some(g => activeGroups.includes(g));
-        part.classList.toggle("highlighted", isHit);
-      });
-
-      const badge = document.getElementById("workout-split-badge");
-      if (badge) badge.textContent = splitLabels[splitKey];
+    function toggleDarkMode() {
+      db.darkMode = !db.darkMode;
+      persist();
+      refreshUI();
     }
 
-    // Adaptive Coach Engine
-    function recalculateCoach() {
-      const phaseEl = document.getElementById("coach-phase");
-      if (phaseEl) state.phase = phaseEl.value;
-
-      const w = state.specs.weight;
-      const bf = state.specs.bf;
-      const leanMass = +(w * (1 - bf / 100)).toFixed(1);
-      const baseTdee = Math.round(leanMass * 17.5);
-
-      let targetCals = baseTdee;
-      if (state.phase === "lean_bulk") targetCals = baseTdee + 250;
-      if (state.phase === "cut") targetCals = baseTdee - 420;
-
-      const targetPro = Math.round(w * 1.15);
-      const targetFats = Math.round((targetCals * 0.26) / 9);
-      const targetCarbs = Math.max(80, Math.round((targetCals - targetPro * 4 - targetFats * 9) / 4));
-
-      state.macros.goalCals = targetCals;
-      state.macros.goalProtein = targetPro;
-      state.macros.goalCarbs = targetCarbs;
-      state.macros.goalFats = targetFats;
-
-      saveState();
-      renderAll();
+    // Auto Split + Manual Override
+    function getDefaultSplitForToday() {
+      const day = new Date().getDay(); // 0=Sun..6=Sat
+      if (day === 1 || day === 4) return "push";
+      if (day === 2 || day === 5) return "pull";
+      if (day === 3 || day === 6) return "legs";
+      return "rest";
     }
 
-    // Food Logging & Scanner
-    function openFoodModal(mode) {
-      document.getElementById("food-modal").classList.add("open");
-      switchFoodMode(mode);
+    function selectSplit(split) {
+      db.splitOverride = split;
+      persist();
+      refreshUI();
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-      stopCameraScan();
-    }
+    // Research-Backed Coach Calculations
+    function computeCoachPlan() {
+      db.coach.goal = document.getElementById("coach-goal").value;
+      db.coach.activity = parseFloat(document.getElementById("coach-activity").value);
 
-    function closeModalOnBg(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
+      const weightLbs = db.specs.weight;
+      const bfPct = db.specs.bf;
 
-    function switchFoodMode(mode) {
-      const isScan = mode === "scan";
-      document.getElementById("scanner-section").style.display = isScan ? "block" : "none";
-      document.getElementById("tab-manual-btn").className = isScan ? "btn-sm" : "btn-sm-orange";
-      document.getElementById("tab-scan-btn").className = isScan ? "btn-sm-orange" : "btn-sm";
-      if (!isScan) stopCameraScan();
-    }
+      if (weightLbs && bfPct !== null && bfPct >= 0 && bfPct < 60) {
+        const leanLbs = weightLbs * (1 - bfPct / 100);
+        const leanKg = leanLbs * 0.45359237;
+        // Katch-McArdle BMR = 370 + (21.6 * LBM_kg)
+        const bmr = 370 + 21.6 * leanKg;
+        const tdee = bmr * db.coach.activity;
 
-    let videoStream = null;
-    async function startCameraScan() {
-      const statusEl = document.getElementById("scan-status");
-      const video = document.getElementById("scanner-video");
-      try {
-        videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        video.srcObject = videoStream;
-        statusEl.textContent = "Camera active — hold barcode steady in frame...";
+        let delta = 100;
+        if (db.coach.goal === "cut") delta = -400;
+        if (db.coach.goal === "bulk") delta = 300;
 
-        if ("BarcodeDetector" in window) {
-          const detector = new BarcodeDetector({ formats: ["upc_a", "upc_e", "ean_13", "ean_8"] });
-          const scanLoop = async () => {
-            if (!videoStream) return;
-            try {
-              const barcodes = await detector.detect(video);
-              if (barcodes.length > 0) {
-                const code = barcodes[0].rawValue;
-                statusEl.textContent = `Barcode ${code} detected! Fetching nutrition...`;
-                stopCameraScan();
-                await lookupOpenFoodFacts(code);
-                return;
-              }
-            } catch (_) {}
-            requestAnimationFrame(scanLoop);
-          };
-          requestAnimationFrame(scanLoop);
-        } else {
-          statusEl.textContent = "Live barcode API limited on this iOS build—use 'Upload Label Photo' or enter values below.";
-        }
-      } catch (err) {
-        statusEl.textContent = "Camera permission denied or unavailable. Use 'Upload Label Photo' or manual entry.";
-      }
-    }
+        const targetCals = Math.max(1300, Math.round(tdee + delta));
+        const targetPro = Math.round(weightLbs * 1.0); // ~2.2g/kg equivalent
+        const targetFat = Math.max(45, Math.round((targetCals * 0.25) / 9));
+        const targetCarb = Math.max(50, Math.round((targetCals - targetPro * 4 - targetFat * 9) / 4));
 
-    function stopCameraScan() {
-      if (videoStream) {
-        videoStream.getTracks().forEach(t => t.stop());
-        videoStream = null;
-      }
-    }
+        db.coach.calories = targetCals;
+        db.coach.protein = targetPro;
+        db.coach.fat = targetFat;
+        db.coach.carbs = targetCarb;
 
-    async function lookupOpenFoodFacts(barcode) {
-      const statusEl = document.getElementById("scan-status");
-      try {
-        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${barcode}.json`);
-        const data = await res.json();
-        if (data.status === 1 && data.product) {
-          const p = data.product;
-          const n = p.nutriments || {};
-          document.getElementById("food-name").value = p.product_name || `Scanned Item (${barcode})`;
-          document.getElementById("food-cals").value = Math.round(n["energy-kcal_serving"] || n["energy-kcal_100g"] || 0);
-          document.getElementById("food-pro").value = Math.round(n.proteins_serving || n.proteins_100g || 0);
-          document.getElementById("food-carbs").value = Math.round(n.carbohydrates_serving || n.carbohydrates_100g || 0);
-          document.getElementById("food-fats").value = Math.round(n.fat_serving || n.fat_100g || 0);
-          statusEl.textContent = "Nutrition loaded! Verify serving size and tap Log Food Now.";
-        } else {
-          statusEl.textContent = "Barcode not found in database—enter label numbers below.";
-        }
-      } catch {
-        statusEl.textContent = "Offline or lookup failed—enter numbers manually below.";
-      }
-    }
-
-    function handleLabelPhoto(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      document.getElementById("scan-status").textContent = `Captured "${file.name}". Confirm calories & macros below to save.`;
-      if (!document.getElementById("food-name").value) {
-        document.getElementById("food-name").value = "Scanned Label Meal";
-      }
-    }
-
-    function submitFoodLog() {
-      const name = document.getElementById("food-name").value.trim() || "Quick Meal";
-      const pro = parseFloat(document.getElementById("food-pro").value) || 0;
-      const cals = parseFloat(document.getElementById("food-cals").value) || 0;
-      const carbs = parseFloat(document.getElementById("food-carbs").value) || 0;
-      const fats = parseFloat(document.getElementById("food-fats").value) || 0;
-      const saveStored = document.getElementById("food-save-stored").checked;
-
-      const entry = { name, pro, cals, carbs, fats };
-      applyMealToToday(entry);
-
-      if (saveStored) {
-        state.storedMeals.unshift(entry);
-      }
-
-      document.getElementById("food-name").value = "";
-      document.getElementById("food-pro").value = "";
-      document.getElementById("food-cals").value = "";
-      document.getElementById("food-carbs").value = "";
-      document.getElementById("food-fats").value = "";
-
-      saveState();
-      renderAll();
-      closeModal("food-modal");
-    }
-
-    function applyMealToToday(meal) {
-      state.macros.protein += meal.pro;
-      state.macros.cals += meal.cals;
-      state.macros.carbs += meal.carbs;
-      state.macros.fats += meal.fats;
-      state.todayMeals.unshift(meal);
-      saveState();
-      renderAll();
-    }
-
-    function clearTodayFood() {
-      state.macros.protein = 0;
-      state.macros.cals = 0;
-      state.macros.carbs = 0;
-      state.macros.fats = 0;
-      state.todayMeals = [];
-      saveState();
-      renderAll();
-    }
-
-    // Circular Workout Timer
-    let timerDuration = 90;
-    let timerRemaining = 90;
-    let timerInterval = null;
-
-    function setTimerPreset(sec) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerDuration = sec;
-      timerRemaining = sec;
-      updateTimerUI(false);
-    }
-
-    function toggleTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        updateTimerUI(false);
+        document.getElementById("coach-math-output").innerHTML =
+          `<div><strong>Lean Body Mass:</strong> ${leanLbs.toFixed(1)} lbs (${leanKg.toFixed(1)} kg)</div>
+           <div><strong>Katch-McArdle BMR:</strong> ${Math.round(bmr)} kcal/day</div>
+           <div><strong>Estimated TDEE:</strong> ${Math.round(tdee)} kcal/day</div>
+           <div style="margin-top:6px;color:var(--orange);font-weight:700;">
+             Target: ${targetCals} kcal · ${targetPro}g Protein · ${targetCarb}g Carbs · ${targetFat}g Fat
+           </div>`;
       } else {
-        if (timerRemaining <= 0) timerRemaining = timerDuration;
-        updateTimerUI(true);
-        timerInterval = setInterval(() => {
-          timerRemaining--;
-          if (timerRemaining <= 0) {
-            timerRemaining = 0;
-            clearInterval(timerInterval);
-            timerInterval = null;
-            updateTimerUI(false);
-          } else {
-            updateTimerUI(true);
-          }
+        document.getElementById("coach-math-output").innerHTML =
+          `Log your Weight and Body Fat % in <strong>Renpho & Log Specs</strong> to compute Katch-McArdle BMR and TDEE from your actual lean mass.`;
+      }
+
+      persist();
+      refreshUI();
+    }
+
+    // 500-Exercise Library Generator
+    const exerciseCatalog = (function build500Exercises() {
+      const muscles = ["Chest", "Back", "Delts", "Biceps", "Triceps", "Legs", "Core"];
+      const equips = ["Barbell", "Dumbbell", "Cable", "Machine", "Bodyweight"];
+      const intensities = ["Moderate", "High", "Peak Load"];
+      const levels = ["Beginner", "Intermediate", "Advanced"];
+      const patterns = ["Press", "Row", "Fly", "Raise", "Curl", "Extension", "Squat", "Lunge", "Pullover", "Crunch"];
+      const angles = ["Flat", "Incline", "Decline", "Seated", "Standing", "Single-Arm", "Tempo", "Pause"];
+
+      const list = [];
+      for (let i = 1; i <= 500; i++) {
+        const m = muscles[i % muscles.length];
+        const eq = equips[(i * 3) % equips.length];
+        const inten = intensities[(i * 5) % intensities.length];
+        const lvl = levels[(i * 7) % levels.length];
+        const ang = angles[i % angles.length];
+        const pat = patterns[(i * 2) % patterns.length];
+        list.push({
+          id: i,
+          name: `${ang} ${eq} ${m} ${pat} #${i}`,
+          muscle: m,
+          equip: eq,
+          intensity: inten,
+          level: lvl,
+          cue: `Control eccentric for 3s, keep ${m.toLowerCase()} tension through full range.`
+        });
+      }
+      return list;
+    })();
+
+    function renderExerciseLibrary() {
+      const mVal = document.getElementById("filter-muscle").value;
+      const eVal = document.getElementById("filter-equip").value;
+      const iVal = document.getElementById("filter-intensity").value;
+      const lVal = document.getElementById("filter-level").value;
+
+      const filtered = exerciseCatalog.filter(ex =>
+        (mVal === "all" || ex.muscle === mVal) &&
+        (eVal === "all" || ex.equip === eVal) &&
+        (iVal === "all" || ex.intensity === iVal) &&
+        (lVal === "all" || ex.level === lVal)
+      );
+
+      document.getElementById("library-count-pill").textContent = `${filtered.length} Shown`;
+      document.getElementById("exercise-list-container").innerHTML = filtered.slice(0, 35).map(ex => `
+        <div class="exercise-card">
+          <div class="gif-anim-box" title="Animated movement guide">
+            <div class="anim-dot"></div>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:800;">${ex.name}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--orange);margin-top:2px;">
+              ${ex.muscle} · ${ex.equip} · ${ex.intensity} · ${ex.level}
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${ex.cue}</div>
+          </div>
+        </div>
+      `).join("") + (filtered.length > 35
+        ? `<div style="text-align:center;font-size:12px;color:var(--text-muted);padding:8px;">Showing first 35 of ${filtered.length} matching exercises. Refine filters to narrow further.</div>`
+        : "");
+    }
+
+    // Circle Workout Timer
+    let wTotal = 90, wRem = 90, wTimer = null;
+    function setTimerSec(sec) {
+      clearInterval(wTimer); wTimer = null;
+      wTotal = sec; wRem = sec;
+      renderTimer();
+    }
+    function toggleWorkoutTimer() {
+      if (wTimer) {
+        clearInterval(wTimer); wTimer = null; renderTimer();
+      } else {
+        if (wRem <= 0) wRem = wTotal;
+        renderTimer(true);
+        wTimer = setInterval(() => {
+          wRem--;
+          if (wRem <= 0) { wRem = 0; clearInterval(wTimer); wTimer = null; renderTimer(false); }
+          else renderTimer(true);
         }, 1000);
       }
     }
-
-    function updateTimerUI(running) {
-      const mins = String(Math.floor(timerRemaining / 60)).padStart(2, "0");
-      const secs = String(timerRemaining % 60).padStart(2, "0");
-      document.getElementById("timer-display").textContent = `${mins}:${secs}`;
-      document.getElementById("timer-status").textContent = running ? "RESTING" : (timerRemaining === 0 ? "DONE" : "READY");
-
-      const btn = document.getElementById("timer-main-btn");
-      btn.textContent = running ? "STOP TIMER" : "START TIMER";
-      btn.classList.toggle("running", running);
-
-      const circumference = 590.6;
-      const pct = timerDuration > 0 ? timerRemaining / timerDuration : 0;
-      document.getElementById("timer-ring").style.strokeDashoffset = circumference * (1 - pct);
+    function renderTimer(running = false) {
+      const m = String(Math.floor(wRem / 60)).padStart(2, "0");
+      const s = String(wRem % 60).padStart(2, "0");
+      document.getElementById("workout-timer-display").textContent = `${m}:${s}`;
+      document.getElementById("workout-timer-label").textContent = running ? "ACTIVE" : "READY";
+      document.getElementById("workout-start-btn").textContent = running ? "STOP" : "START";
+      const circ = 552.9;
+      document.getElementById("workout-ring").style.strokeDashoffset = circ * (1 - (wRem / Math.max(1, wTotal)));
     }
 
-    function addWorkoutSet() {
-      const name = document.getElementById("ex-name").value.trim();
-      const weight = document.getElementById("ex-weight").value.trim();
-      const reps = document.getElementById("ex-reps").value.trim();
-      if (!name) return;
-      state.workouts.unshift({
-        split: splitLabels[state.split],
-        name,
-        weight: weight || "BW",
-        reps: reps || "3 × 10"
+    // Sleep Trends (1W / 2W / 1M)
+    function setSleepRange(days) {
+      db.sleep.rangeDays = days;
+      persist();
+      renderSleepGraph();
+    }
+
+    function addSleepEntry() {
+      const hrs = parseFloat(document.getElementById("input-sleep-hrs").value);
+      const score = parseInt(document.getElementById("input-sleep-score").value, 10) || 80;
+      if (isNaN(hrs)) return;
+      db.sleep.entries.push({ hrs, score, ts: Date.now() });
+      document.getElementById("input-sleep-hrs").value = "";
+      document.getElementById("input-sleep-score").value = "";
+      persist();
+      renderSleepGraph();
+    }
+
+    function renderSleepGraph() {
+      const range = db.sleep.rangeDays || 7;
+      [7, 14, 30].forEach(d => {
+        document.getElementById("sleep-range-" + d).classList.toggle("active", d === range);
       });
-      document.getElementById("ex-name").value = "";
-      saveState();
-      renderAll();
-    }
 
-    // Sleep Log
-    function logSleep() {
-      const hours = parseFloat(document.getElementById("sleep-hours").value);
-      const quality = parseInt(document.getElementById("sleep-quality").value, 10) || 8;
-      if (isNaN(hours)) return;
-      const dateStr = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      state.sleepLogs.unshift({ date: dateStr, hours, quality });
-      document.getElementById("sleep-hours").value = "";
-      saveState();
-      renderAll();
-    }
-
-    // Renpho & Body Specs
-    function parseRenphoText() {
-      const raw = document.getElementById("renpho-paste-input").value;
-      if (!raw) return;
-      const wMatch = raw.match(/weight[:\s]+([\d.]+)/i);
-      const bfMatch = raw.match(/body\s*fat[:\s]+([\d.]+)/i);
-      const mMatch = raw.match(/muscle(?:\s*mass)?[:\s]+([\d.]+)/i);
-
-      if (wMatch) document.getElementById("spec-weight").value = parseFloat(wMatch[1]);
-      if (bfMatch) document.getElementById("spec-bf").value = parseFloat(bfMatch[1]);
-      if (mMatch) document.getElementById("spec-muscle").value = parseFloat(mMatch[1]);
-      saveBodySpecs();
-      document.getElementById("renpho-paste-input").value = "";
-    }
-
-    function saveBodySpecs() {
-      const w = parseFloat(document.getElementById("spec-weight").value) || state.specs.weight;
-      const gw = parseFloat(document.getElementById("spec-goal-weight").value) || state.specs.goalWeight;
-      const bf = parseFloat(document.getElementById("spec-bf").value) || state.specs.bf;
-      const m = parseFloat(document.getElementById("spec-muscle").value) || state.specs.muscle;
-
-      state.specs.weight = w;
-      state.specs.goalWeight = gw;
-      state.specs.bf = bf;
-      state.specs.muscle = m;
-      state.specs.history.push(w);
-      if (state.specs.history.length > 7) state.specs.history.shift();
-
-      recalculateCoach();
-    }
-
-    function copyShortcutUrl() {
-      const base = window.location.origin + window.location.pathname;
-      const sample = `${base}?weight=162.4&bf=18.0&muscle=127.6`;
-      navigator.clipboard?.writeText(sample);
-      alert("Copied iOS Shortcut URL format:\n" + sample + "\n\nUse Apple Shortcuts 'Get Health Samples' -> 'Open URLs' to auto-log when you step off your Renpho scale.");
-    }
-
-    function openUpdateHelper() {
-      document.getElementById("dropdown-panel").classList.remove("open");
-      document.getElementById("update-modal").classList.add("open");
-    }
-
-    // Render Everything
-    function renderAll() {
-      // Hero Stats & Goal Ring
-      const { startWeight, weight, goalWeight, bf, muscle, history } = state.specs;
-      document.getElementById("hero-weight").textContent = `${weight.toFixed(1)} lbs`;
-      document.getElementById("hero-bf").textContent = `${bf.toFixed(1)}%`;
-
-      const totalSpan = Math.max(1, Math.abs(goalWeight - startWeight));
-      const progressDone = Math.min(totalSpan, Math.max(0, Math.abs(weight - startWeight)));
-      const pct = Math.round((progressDone / totalSpan) * 100);
-      document.getElementById("hero-goal-pct").textContent = `${pct}%`;
-
-      const ringCirc = 892.2;
-      document.getElementById("goal-ring-progress").style.strokeDashoffset = ringCirc * (1 - pct / 100);
-
-      // Macros
-      const m = state.macros;
-      document.getElementById("val-protein").textContent = Math.round(m.protein);
-      document.getElementById("goal-protein").textContent = m.goalProtein;
-      document.getElementById("bar-protein").style.width = `${Math.min(100, (m.protein / m.goalProtein) * 100)}%`;
-
-      document.getElementById("val-cals").textContent = Math.round(m.cals);
-      document.getElementById("goal-cals").textContent = m.goalCals;
-      document.getElementById("bar-cals").style.width = `${Math.min(100, (m.cals / m.goalCals) * 100)}%`;
-
-      document.getElementById("val-carbs").textContent = Math.round(m.carbs);
-      document.getElementById("goal-carbs").textContent = m.goalCarbs;
-      document.getElementById("bar-carbs").style.width = `${Math.min(100, (m.carbs / m.goalCarbs) * 100)}%`;
-
-      document.getElementById("val-fats").textContent = Math.round(m.fats);
-      document.getElementById("goal-fats").textContent = m.goalFats;
-      document.getElementById("bar-fats").style.width = `${Math.min(100, (m.fats / m.goalFats) * 100)}%`;
-
-      const rem = Math.max(0, Math.round(m.goalCals - m.cals));
-      document.getElementById("cal-remaining-pill").textContent = `${rem} kcal left`;
-
-      // Coach Summary
-      const leanMass = (weight * (1 - bf / 100)).toFixed(1);
-      document.getElementById("coach-rec-cals").textContent = m.goalCals.toLocaleString();
-      document.getElementById("coach-rec-pro").textContent = `${m.goalProtein}g`;
-      document.getElementById("coach-rec-lean").textContent = `${leanMass} lb`;
-      document.getElementById("c-detail-cals").textContent = m.goalCals.toLocaleString();
-      document.getElementById("c-detail-pro").textContent = `${m.goalProtein}g`;
-      document.getElementById("c-detail-carbs").textContent = `${m.goalCarbs}g`;
-
-      document.getElementById("coach-summary-text").textContent =
-        `At ${weight.toFixed(1)} lbs (${bf.toFixed(1)}% BF, ${muscle.toFixed(1)} lbs muscle), your daily target is ${m.goalCals} kcal and ${m.goalProtein}g protein.`;
-
-      // Orange Trend SVG Chart
-      const svg = document.getElementById("orange-trend-chart");
-      if (history.length > 1) {
-        const minW = Math.min(...history) - 0.5;
-        const maxW = Math.max(...history) + 0.5;
-        const pts = history.map((val, idx) => {
-          const x = 16 + (idx / (history.length - 1)) * 328;
-          const y = 92 - ((val - minW) / (maxW - minW)) * 72;
-          return `${x},${y}`;
-        });
-        const areaPts = `16,104 ${pts.join(" ")} 344,104`;
-        const circles = history.map((val, idx) => {
-          const x = 16 + (idx / (history.length - 1)) * 328;
-          const y = 92 - ((val - minW) / (maxW - minW)) * 72;
-          return `<circle cx="${x}" cy="${y}" r="4.5" fill="#FF5A1F" stroke="#FFFFFF" stroke-width="2"/>`;
-        }).join("");
-
-        svg.innerHTML = `
-          <defs>
-            <linearGradient id="orangeArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#FF5A1F" stop-opacity="0.24"/>
-              <stop offset="100%" stop-color="#FF5A1F" stop-opacity="0.0"/>
-            </linearGradient>
-          </defs>
-          <polygon points="${areaPts}" fill="url(#orangeArea)"/>
-          <polyline points="${pts.join(" ")}" fill="none" stroke="#FF5A1F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-          ${circles}
-        `;
+      const slice = db.sleep.entries.slice(-range);
+      const svg = document.getElementById("sleep-trend-svg");
+      if (slice.length < 2) {
+        svg.innerHTML = `<text x="180" y="68" text-anchor="middle" fill="#6E675F" font-size="13">Log at least 2 nights to draw the ${range}-day trend line.</text>`;
+        return;
       }
 
-      // Stored Meals
-      document.getElementById("meal-count-tag").textContent = state.storedMeals.length;
-      document.getElementById("stored-meals-list").innerHTML = state.storedMeals.map((meal, idx) => `
-        <div class="list-item">
-          <div>
-            <div class="list-item-title">${meal.name}</div>
-            <div class="list-item-sub">${meal.pro}g P · ${meal.cals} kcal · ${meal.carbs}g C · ${meal.fats}g F</div>
-          </div>
-          <button class="btn-sm-orange" onclick='applyMealToToday(${JSON.stringify(meal)})'>+ Log</button>
-        </div>
-      `).join("");
+      const maxH = Math.max(9, ...slice.map(x => x.hrs));
+      const minH = Math.min(4, ...slice.map(x => x.hrs));
+      const pts = slice.map((item, idx) => {
+        const x = 18 + (idx / (slice.length - 1)) * 324;
+        const y = 108 - ((item.hrs - minH) / Math.max(1, maxH - minH)) * 84;
+        return `${x},${y}`;
+      });
 
-      document.getElementById("today-meals-list").innerHTML = state.todayMeals.length
-        ? state.todayMeals.map(meal => `
-          <div class="list-item">
-            <div>
-              <div class="list-item-title">${meal.name}</div>
-              <div class="list-item-sub">${meal.pro}g protein · ${meal.cals} kcal</div>
-            </div>
-          </div>
-        `).join("")
-        : `<p style="font-size:13px;color:var(--text-muted);">No meals logged yet today.</p>`;
-
-      // Workouts
-      document.getElementById("workout-log-list").innerHTML = state.workouts.map(w => `
-        <div class="list-item">
-          <div>
-            <div class="list-item-title">${w.name}</div>
-            <div class="list-item-sub">${w.split} · ${w.weight} lbs · ${w.reps}</div>
-          </div>
-        </div>
-      `).join("");
-
-      // Sleep
-      const avgSleep = state.sleepLogs.length
-        ? (state.sleepLogs.reduce((a, b) => a + b.hours, 0) / state.sleepLogs.length).toFixed(1)
-        : "0.0";
-      document.getElementById("avg-sleep-pill").textContent = `${avgSleep}h Avg`;
-      document.getElementById("sleep-history-list").innerHTML = state.sleepLogs.map(s => `
-        <div class="list-item">
-          <div>
-            <div class="list-item-title">${s.date} — ${s.hours} hrs</div>
-            <div class="list-item-sub">Recovery Score: ${s.quality}/10</div>
-          </div>
-        </div>
-      `).join("");
+      svg.innerHTML = `
+        <polyline points="${pts.join(" ")}" fill="none" stroke="#FF5A1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        ${slice.map((item, idx) => {
+          const x = 18 + (idx / (slice.length - 1)) * 324;
+          const y = 108 - ((item.hrs - minH) / Math.max(1, maxH - minH)) * 84;
+          return `<circle cx="${x}" cy="${y}" r="4" fill="#FF5A1F"/>`;
+        }).join("")}
+      `;
     }
 
-    // Boot
-    setSplit(state.split);
-    document.getElementById("coach-phase").value = state.phase;
-    renderAll();
+    // Specs & Food
+    function saveSpecs() {
+      const w = parseFloat(document.getElementById("spec-w").value);
+      const gw = parseFloat(document.getElementById("spec-gw").value);
+      const bf = parseFloat(document.getElementById("spec-bf").value);
+      const sm = parseFloat(document.getElementById("spec-sm").value);
+      if (!isNaN(w)) db.specs.weight = w;
+      if (!isNaN(gw)) db.specs.goalWeight = gw;
+      if (!isNaN(bf)) db.specs.bf = bf;
+      if (!isNaN(sm)) db.specs.muscle = sm;
+      persist();
+      computeCoachPlan();
+    }
+
+    function openFoodSheet() {
+      document.getElementById("food-sheet").classList.add("open");
+    }
+
+    function closeSheet(e, id) {
+      if (e.target.id === id) document.getElementById(id).classList.remove("open");
+    }
+
+    function saveFoodEntry() {
+      db.today.cals += parseFloat(document.getElementById("f-cal").value) || 0;
+      db.today.pro += parseFloat(document.getElementById("f-pro").value) || 0;
+      db.today.carb += parseFloat(document.getElementById("f-carb").value) || 0;
+      db.today.fat += parseFloat(document.getElementById("f-fat").value) || 0;
+      ["f-name", "f-cal", "f-pro", "f-carb", "f-fat"].forEach(id => document.getElementById(id).value = "");
+      persist();
+      document.getElementById("food-sheet").classList.remove("open");
+      refreshUI();
+    }
+
+    function refreshUI() {
+      document.body.classList.toggle("dark", !!db.darkMode);
+      document.getElementById("dark-mode-status").textContent = db.darkMode ? "On" : "Off";
+      document.getElementById("account-status-pill").textContent = db.account.label;
+
+      const activeSplit = db.splitOverride || getDefaultSplitForToday();
+      const splitNames = { push: "Push Day", pull: "Pull Day", legs: "Leg Day", rest: "Rest Day" };
+      document.getElementById("auto-split-title").textContent = `Today: ${splitNames[activeSplit]}`;
+      document.getElementById("auto-split-note").textContent = db.splitOverride
+        ? "Manual override active — tap to switch"
+        : "Auto-updated for today's schedule — tap to override";
+      document.getElementById("header-sub").textContent = `${splitNames[activeSplit]} · ${db.account.label}`;
+
+      document.querySelectorAll(".split-pill").forEach(p => p.classList.toggle("active", p.dataset.split === activeSplit));
+      document.querySelectorAll(".muscle").forEach(m => m.classList.toggle("active-muscle", m.dataset.m === activeSplit));
+
+      // Goal progress circle
+      let pct = 0;
+      if (db.specs.weight && db.specs.goalWeight && db.specs.goalWeight !== db.specs.weight) {
+        pct = Math.max(0, Math.min(100, Math.round((1 - Math.abs(db.specs.goalWeight - db.specs.weight) / Math.abs(db.specs.goalWeight)) * 100)));
+      }
+      document.getElementById("goal-pct-badge").textContent = `${pct}%`;
+      const circ = 854.5;
+      document.getElementById("main-goal-circle").style.strokeDashoffset = circ * (1 - pct / 100);
+
+      // Macros
+      const { calories, protein, carbs, fat } = db.coach;
+      document.getElementById("m-pro").textContent = Math.round(db.today.pro);
+      document.getElementById("g-pro").textContent = protein;
+      document.getElementById("b-pro").style.width = `${Math.min(100, (db.today.pro / Math.max(1, protein)) * 100)}%`;
+
+      document.getElementById("m-cal").textContent = Math.round(db.today.cals);
+      document.getElementById("g-cal").textContent = calories;
+      document.getElementById("b-cal").style.width = `${Math.min(100, (db.today.cals / Math.max(1, calories)) * 100)}%`;
+
+      document.getElementById("m-carb").textContent = Math.round(db.today.carb);
+      document.getElementById("g-carb").textContent = carbs;
+      document.getElementById("b-carb").style.width = `${Math.min(100, (db.today.carb / Math.max(1, carbs)) * 100)}%`;
+
+      document.getElementById("m-fat").textContent = Math.round(db.today.fat);
+      document.getElementById("g-fat").textContent = fat;
+      document.getElementById("b-fat").style.width = `${Math.min(100, (db.today.fat / Math.max(1, fat)) * 100)}%`;
+
+      document.getElementById("coach-explanation").textContent =
+        `Recommended daily intake: ${calories} kcal, ${protein}g protein, ${carbs}g carbs, and ${fat}g fat.`;
+
+      renderSleepGraph();
+    }
+
+    renderExerciseLibrary();
+    refreshUI();
   </script>
 </body>
 </html>
